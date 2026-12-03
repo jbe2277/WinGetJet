@@ -164,6 +164,9 @@ public partial class App : Application
         state.ResultException = upgradeResult.Exception;
         state.ResultErrorCode = upgradeResult.ErrorCode;
         state.IsRebootRequired = upgradeResult.IsRebootRequired;
+
+        await Task.Delay(TimeSpan.FromSeconds(1));
+        await RefreshPackages();
     }
 
     private bool CanUninstallPackage() => mainViewModel?.SelectedApp is { InstalledVersion: not null };
