@@ -69,11 +69,12 @@ public class UpgradeTests : UITest
         window.CaptureToFile(GetScreenshotFile("UpdateView"));
 
         updateView.UpdateButton.Click();
-        for (var i = 0; i < 10; i++)
-        {
-            Thread.Sleep(1000);
-            Capture.Screen().ToFile(GetScreenshotFile($"UpdateProgress_{i}"));
-        }
+        int i = 0;
+        Retry.WhileFalse(() => {
+            Capture.Screen().ToFile(GetScreenshotFile($"UpdateProgress_{i++}"));
+            return detailsView.UpdateButton.IsEnabled;
+        }, timeout: TimeSpan.FromSeconds(10), interval: TimeSpan.FromSeconds(1), throwOnTimeout: true);
+
 
         //var upgradeOptions = new InstallOptions
         //{
