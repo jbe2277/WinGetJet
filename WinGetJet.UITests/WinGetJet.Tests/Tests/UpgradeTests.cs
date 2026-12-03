@@ -54,8 +54,9 @@ public class UpgradeTests : UITest
         
         window.SearchBox.TextBox.Enter("Notepad++ Team");
         Retry.WhileFalse(() => detailsView.AppNameTextBlock.Text.StartsWith("Notepad++"), throwOnTimeout: true);
+        Assert.Equal(versions[1].Version, detailsView.InstalledVersionTextBlock.Text);
         Thread.Sleep(1000);
-        window.CaptureToFile(GetScreenshotFile("Launch"));
+        window.CaptureToFile(GetScreenshotFile("Search"));
 
         detailsView.UpdateButton.Click();
         var updateView = window.FirstModalWindow().As<UpdateView>();
@@ -75,6 +76,8 @@ public class UpgradeTests : UITest
             return detailsView.UpdateButton.IsEnabled;
         }, timeout: TimeSpan.FromSeconds(10), interval: TimeSpan.FromSeconds(1), throwOnTimeout: true);
 
+        Capture.Screen().ToFile(GetScreenshotFile($"UpdateCompleted"));
+        Assert.Equal(versions[0].Version, detailsView.InstalledVersionTextBlock.Text);
 
         //var upgradeOptions = new InstallOptions
         //{
