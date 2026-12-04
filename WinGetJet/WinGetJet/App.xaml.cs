@@ -188,6 +188,8 @@ public partial class App : Application
         {
             TaskHelper.Run(() => state.InstallProgress = x.UninstallationProgress, uiTaskScheduler);
         }, CancellationToken.None);
+
+        // TODO: The result information is not being displayed in the UI - after Refresh the package is removed.
         state.Status = InstallationOperationStatus.Completed;
         state.Result = uninstallResult.Status.ToModel();
         state.ResultException = uninstallResult.Exception;
