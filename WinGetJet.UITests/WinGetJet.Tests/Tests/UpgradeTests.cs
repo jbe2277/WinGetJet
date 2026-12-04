@@ -79,23 +79,35 @@ public class UpgradeTests : UITest
         Capture.Screen().ToFile(GetScreenshotFile($"UpdateCompleted"));
         Assert.Equal(versions[0].Version, detailsView.InstalledVersionTextBlock.Text);
 
-        //var upgradeOptions = new InstallOptions
-        //{
-        //    PackageInstallMode = PackageInstallMode.Silent,
-        //    PackageVersionId = versions[0]
-        //};
-        //var upgradeResult = await manager.UpgradePackageAsync(package, upgradeOptions);
-        //Assert.Equal(InstallResultStatus.Ok, upgradeResult.Status);
 
-        package = await FindPackageAsync(manager, packageId);
-        installedVersion = package.InstalledVersion;
-        Assert.NotNull(installedVersion);
-        Assert.Equal(versions[0].Version, installedVersion.Version);
+        detailsView.UninstallButton.Click();
+        var uninstallView = window.FirstModalWindow().As<UninstallView>();
+        Assert.Equal("Notepad++ Team", uninstallView.PublisherTextBlock.Text);
+        Assert.Equal(versions[0].Version, uninstallView.InstalledVersionTextBlock.Text);
+        Assert.False(uninstallView.ElevationInfoBar.IsOffscreen);
+        Assert.True(uninstallView.UninstallButton.IsEnabled);
+        Assert.True(uninstallView.CancelButton.IsEnabled);
+        window.CaptureToFile(GetScreenshotFile("UninstallView"));
+
+        uninstallView.UninstallButton.Click();
+        i = 0;
+        Retry.WhileFalse(() => {
+            Capture.Screen().ToFile(GetScreenshotFile($"UninstallProgress_{i++}"));
+            return detailsView.UninstallButton.IsEnabled;
+        }, timeout: TimeSpan.FromSeconds(10), interval: TimeSpan.FromSeconds(1), throwOnTimeout: true);
+
+        Capture.Screen().ToFile(GetScreenshotFile($"UninstallCompleted"));
+        
+
+        //package = await FindPackageAsync(manager, packageId);
+        //installedVersion = package.InstalledVersion;
+        //Assert.NotNull(installedVersion);
+        //Assert.Equal(versions[0].Version, installedVersion.Version);
 
 
-        var uninstallOptions = new UninstallOptions { PackageUninstallMode = PackageUninstallMode.Silent };
-        var uninstallResult = await manager.UninstallPackageAsync(package, uninstallOptions);
-        Assert.Equal(UninstallResultStatus.Ok, uninstallResult.Status);
+        //var uninstallOptions = new UninstallOptions { PackageUninstallMode = PackageUninstallMode.Silent };
+        //var uninstallResult = await manager.UninstallPackageAsync(package, uninstallOptions);
+        //Assert.Equal(UninstallResultStatus.Ok, uninstallResult.Status);
 
         // NSIS uninstaller (Notepad++) returns before uninstall is finished -> retry until ARP entry is removed
         await Assert.RetryAsync(async () => (await FindPackageAsync(manager, packageId)).InstalledVersion, Assert.Null, cancellationToken: Cancellation);
