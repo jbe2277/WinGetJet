@@ -193,6 +193,9 @@ public partial class App : Application
         state.ResultException = uninstallResult.Exception;
         state.ResultErrorCode = uninstallResult.ErrorCode;
         state.IsRebootRequired = uninstallResult.IsRebootRequired;
+
+        await Task.Delay(TimeSpan.FromSeconds(1));
+        await RefreshPackages();
     }
 
     private void AppsSourceCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
