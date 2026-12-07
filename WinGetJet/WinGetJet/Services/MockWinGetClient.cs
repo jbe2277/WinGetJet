@@ -133,7 +133,7 @@ internal class MockWinGetClient : IWinGetClient
         }
         progress?.Invoke(new UninstallProgress(PackageUninstallProgressState.PostUninstall, 1));
 
-        installedPackages[packageIndex] = installedPackages[packageIndex] with { InstalledVersion = null };
+        installedPackages.RemoveAt(packageIndex);
         progress?.Invoke(new UninstallProgress(PackageUninstallProgressState.Finished, 1));
         return new(UninstallResultStatus.Ok, null, 0, false);
     }
