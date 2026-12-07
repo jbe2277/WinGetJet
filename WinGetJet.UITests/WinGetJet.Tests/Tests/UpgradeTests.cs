@@ -93,8 +93,8 @@ public class UpgradeTests : UITest
         i = 0;
         Retry.WhileFalse(() => {
             Capture.Screen().ToFile(GetScreenshotFile($"UninstallProgress_{i++}"));
-            return detailsView.AppNameTextBlock.IsOffscreen;
-        }, timeout: TimeSpan.FromSeconds(10), interval: TimeSpan.FromSeconds(1), throwOnTimeout: true);
+            return !detailsView.NoAppSelectedTextBlock.IsOffscreen;
+        }, timeout: TimeSpan.FromSeconds(10), interval: TimeSpan.FromSeconds(1), ignoreException: true, throwOnTimeout: true);
 
         Capture.Screen().ToFile(GetScreenshotFile($"UninstallCompleted"));
         
