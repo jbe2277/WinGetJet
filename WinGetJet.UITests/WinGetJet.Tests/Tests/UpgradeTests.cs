@@ -18,6 +18,7 @@ public class UpgradeTests : UITest
     [Fact(Skip = "Runs only on GitHub Actions", SkipUnless = nameof(IsGitHubActions))]
     public async Task InstallUpgradeUninstallNotepadPlusPlus()
     {
+        var screenshotCounter = 1;
         const string packageId = "Notepad++.Notepad++";
 
         var manager = new PackageManager();
@@ -51,12 +52,12 @@ public class UpgradeTests : UITest
 
         Retry.WhileTrue(() => string.IsNullOrEmpty(detailsView.AppNameTextBlock.Text), throwOnTimeout: true);
         Thread.Sleep(1000);
-        
+
         window.SearchBox.TextBox.Enter("Notepad++ Team");
         Retry.WhileFalse(() => detailsView.AppNameTextBlock.Text.StartsWith("Notepad++"), throwOnTimeout: true);
         Assert.Equal(versions[1].Version, detailsView.InstalledVersionTextBlock.Text);
         Thread.Sleep(1000);
-        window.CaptureToFile(GetScreenshotFile("Search"));
+        window.CaptureToFile(GetScreenshotFile($"{screenshotCounter++:D3}_Search"));
 
         detailsView.UpdateButton.Click();
         var updateView = window.FirstModalWindow().As<UpdateView>();
@@ -67,16 +68,15 @@ public class UpgradeTests : UITest
         Assert.False(updateView.ElevationInfoBar.IsOffscreen);
         Assert.True(updateView.UpdateButton.IsEnabled);
         Assert.True(updateView.CancelButton.IsEnabled);
-        window.CaptureToFile(GetScreenshotFile("UpdateView"));
+        window.CaptureToFile(GetScreenshotFile($"{screenshotCounter++:D3}_UpdateView"));
 
         updateView.UpdateButton.Click();
-        int i = 0;
         Retry.WhileFalse(() => {
-            Capture.Screen().ToFile(GetScreenshotFile($"UpdateProgress_{i++}"));
+            Capture.Screen().ToFile(GetScreenshotFile($"{screenshotCounter++:D3}_UpdateProgress"));
             return detailsView.UpdateButton.IsEnabled;
         }, timeout: TimeSpan.FromSeconds(10), interval: TimeSpan.FromSeconds(1), throwOnTimeout: true);
 
-        Capture.Screen().ToFile(GetScreenshotFile($"UpdateCompleted"));
+        Capture.Screen().ToFile(GetScreenshotFile($"{screenshotCounter++:D3}_UpdateCompleted"));
         Assert.Equal(versions[0].Version, detailsView.InstalledVersionTextBlock.Text);
 
 
@@ -87,16 +87,15 @@ public class UpgradeTests : UITest
         Assert.False(uninstallView.ElevationInfoBar.IsOffscreen);
         Assert.True(uninstallView.UninstallButton.IsEnabled);
         Assert.True(uninstallView.CancelButton.IsEnabled);
-        window.CaptureToFile(GetScreenshotFile("UninstallView"));
+        window.CaptureToFile(GetScreenshotFile($"{screenshotCounter++:D3}_UninstallView"));
 
         uninstallView.UninstallButton.Click();
-        i = 0;
         Retry.WhileTrue(() => {
-            Capture.Screen().ToFile(GetScreenshotFile($"UninstallProgress_{i++}"));
+            Capture.Screen().ToFile(GetScreenshotFile($"{screenshotCounter++:D3}_UninstallProgress"));
             return detailsView.NoAppSelectedTextBlock.IsOffscreen;
         }, timeout: TimeSpan.FromSeconds(10), interval: TimeSpan.FromSeconds(1), ignoreException: true, throwOnTimeout: true);
 
-        Capture.Screen().ToFile(GetScreenshotFile($"UninstallCompleted"));
+        Capture.Screen().ToFile(GetScreenshotFile($"{screenshotCounter++:D3}_UninstallCompleted"));
     }
 
     private async Task<CatalogPackage> FindPackageAsync(PackageManager manager, string packageId)
