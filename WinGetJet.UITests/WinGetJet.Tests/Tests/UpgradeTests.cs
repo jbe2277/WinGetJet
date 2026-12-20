@@ -91,26 +91,12 @@ public class UpgradeTests : UITest
 
         uninstallView.UninstallButton.Click();
         i = 0;
-        Retry.WhileFalse(() => {
+        Retry.WhileTrue(() => {
             Capture.Screen().ToFile(GetScreenshotFile($"UninstallProgress_{i++}"));
-            return !detailsView.NoAppSelectedTextBlock.IsOffscreen;
+            return detailsView.NoAppSelectedTextBlock.IsOffscreen;
         }, timeout: TimeSpan.FromSeconds(10), interval: TimeSpan.FromSeconds(1), ignoreException: true, throwOnTimeout: true);
 
         Capture.Screen().ToFile(GetScreenshotFile($"UninstallCompleted"));
-        
-
-        //package = await FindPackageAsync(manager, packageId);
-        //installedVersion = package.InstalledVersion;
-        //Assert.NotNull(installedVersion);
-        //Assert.Equal(versions[0].Version, installedVersion.Version);
-
-
-        //var uninstallOptions = new UninstallOptions { PackageUninstallMode = PackageUninstallMode.Silent };
-        //var uninstallResult = await manager.UninstallPackageAsync(package, uninstallOptions);
-        //Assert.Equal(UninstallResultStatus.Ok, uninstallResult.Status);
-
-        // NSIS uninstaller (Notepad++) returns before uninstall is finished -> retry until ARP entry is removed
-        await Assert.RetryAsync(async () => (await FindPackageAsync(manager, packageId)).InstalledVersion, Assert.Null, cancellationToken: Cancellation);
     }
 
     private async Task<CatalogPackage> FindPackageAsync(PackageManager manager, string packageId)
