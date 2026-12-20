@@ -188,11 +188,16 @@ public partial class App : Application
         {
             TaskHelper.Run(() => state.InstallProgress = x.UninstallationProgress, uiTaskScheduler);
         }, CancellationToken.None);
+
+        // TODO: The result information is not being displayed in the UI - after Refresh the package is removed.
         state.Status = InstallationOperationStatus.Completed;
         state.Result = uninstallResult.Status.ToModel();
         state.ResultException = uninstallResult.Exception;
         state.ResultErrorCode = uninstallResult.ErrorCode;
         state.IsRebootRequired = uninstallResult.IsRebootRequired;
+
+        await Task.Delay(TimeSpan.FromSeconds(1));
+        await RefreshPackages();
     }
 
     private void AppsSourceCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)

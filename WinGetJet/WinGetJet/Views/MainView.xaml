@@ -83,9 +83,9 @@
                   AutomationProperties.Name="DetailsView" AutomationProperties.AutomationId="DetailsView">
                 <TextBlock Text="Select an app to see its details." HorizontalAlignment="Center" VerticalAlignment="Center"
                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                           Visibility="{x:Bind v:ViewConvert.IsNotVisible(ViewModel.SelectedApp), Mode=OneWay}" AutomationProperties.AutomationId="NoAppSelectedTextBlock"/>
+                           Visibility="{x:Bind v:ViewConvert.IsNotVisible(ViewModel.SelectedApp), Mode=OneWay, FallbackValue=Visible}" AutomationProperties.AutomationId="NoAppSelectedTextBlock"/>
 
-                <ScrollViewer Visibility="{x:Bind v:ViewConvert.IsVisible(ViewModel.SelectedApp), Mode=OneWay}">
+                <ScrollViewer Visibility="{x:Bind v:ViewConvert.IsVisible(ViewModel.SelectedApp), Mode=OneWay, FallbackValue=Collapsed}">
                     <StackPanel Padding="16" Spacing="18">
                         <Grid ColumnSpacing="12">
                             <Grid.ColumnDefinitions>
