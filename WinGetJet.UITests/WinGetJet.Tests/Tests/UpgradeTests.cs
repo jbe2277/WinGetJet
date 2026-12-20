@@ -68,7 +68,7 @@ public class UpgradeTests : UITest
         Assert.False(updateView.ElevationInfoBar.IsOffscreen);
         Assert.True(updateView.UpdateButton.IsEnabled);
         Assert.True(updateView.CancelButton.IsEnabled);
-        window.CaptureToFile(GetScreenshotFile($"{screenshotCounter++:D3}_UpdateView"));
+        Capture.Screen().ToFile(GetScreenshotFile($"{screenshotCounter++:D3}_UpdateView"));
 
         updateView.UpdateButton.Click();
         Retry.WhileFalse(() => {
@@ -87,14 +87,16 @@ public class UpgradeTests : UITest
         Assert.False(uninstallView.ElevationInfoBar.IsOffscreen);
         Assert.True(uninstallView.UninstallButton.IsEnabled);
         Assert.True(uninstallView.CancelButton.IsEnabled);
-        window.CaptureToFile(GetScreenshotFile($"{screenshotCounter++:D3}_UninstallView"));
+        Capture.Screen().ToFile(GetScreenshotFile($"{screenshotCounter++:D3}_UninstallView"));
 
         uninstallView.UninstallButton.Click();
         Retry.WhileTrue(() => {
-            Capture.Screen().ToFile(GetScreenshotFile($"{screenshotCounter++:D3}_UninstallProgress"));
+            window.CaptureToFile(GetScreenshotFile($"{screenshotCounter++:D3}_UninstallProgress"));
             return detailsView.NoAppSelectedTextBlock.IsOffscreen;
         }, timeout: TimeSpan.FromSeconds(10), interval: TimeSpan.FromSeconds(1), ignoreException: true, throwOnTimeout: true);
 
+        Capture.Screen().ToFile(GetScreenshotFile($"{screenshotCounter++:D3}_UninstallCompleted"));
+        Thread.Sleep(2000);
         Capture.Screen().ToFile(GetScreenshotFile($"{screenshotCounter++:D3}_UninstallCompleted"));
     }
 
