@@ -96,11 +96,11 @@ public class UpgradeTests : UITest
         }, timeout: TimeSpan.FromSeconds(10), interval: TimeSpan.FromSeconds(1), ignoreException: true, throwOnTimeout: true);
 
         Capture.Screen().ToFile(GetScreenshotFile($"{screenshotCounter++:D3}_UninstallCompleted"));
-        Thread.Sleep(2000);
+        Thread.Sleep(1000);
         Capture.Screen().ToFile(GetScreenshotFile($"{screenshotCounter++:D3}_UninstallCompleted"));
     }
 
-    private async Task<CatalogPackage> FindPackageAsync(PackageManager manager, string packageId)
+    private static async Task<CatalogPackage> FindPackageAsync(PackageManager manager, string packageId)
     {
         var options = new CreateCompositePackageCatalogOptions
         {
