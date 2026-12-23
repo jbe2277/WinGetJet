@@ -164,10 +164,6 @@
                                     <ProgressBar Maximum="100" Value="{x:Bind v:ViewConvert.ToPercent(ViewModel.SelectedApp.InstallationOperationState.InstallProgress), Mode=OneWay, FallbackValue=0}"
                                                  AutomationProperties.AutomationId="InstallProgressBar"/>
                                 </StackPanel>
-                                <TextBlock TextWrapping="Wrap" IsTextSelectionEnabled="True"
-                                           Visibility="{x:Bind v:MainView.IsOperationCompleted(ViewModel.SelectedApp.InstallationOperationState.Status), Mode=OneWay, FallbackValue=Collapsed}"
-                                           Text="{x:Bind v:MainView.ResultInfo(ViewModel.SelectedApp.InstallationOperationState.Operation, ViewModel.SelectedApp.InstallationOperationState.Result, ViewModel.SelectedApp.InstallationOperationState.ResultErrorCode, ViewModel.SelectedApp.InstallationOperationState.ResultException, ViewModel.SelectedApp.InstallationOperationState.IsRebootRequired), Mode=OneWay, FallbackValue=''}"
-                                           AutomationProperties.AutomationId="OperationResultTextBlock"/>
                             </StackPanel>
                         </StackPanel>
 
