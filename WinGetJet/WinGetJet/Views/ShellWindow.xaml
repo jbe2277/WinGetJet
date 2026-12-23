@@ -35,7 +35,8 @@
                  CloseButtonCommand="{x:Bind ViewModel.NotificationCloseCommand}"
                  MaxWidth="1200" Margin="16,0" AutomationProperties.AutomationId="NotificationBar">
             <InfoBar.ActionButton>
-                <Button Command="{x:Bind ViewModel.NotificationNextCommand}" HorizontalAlignment="Right" AutomationProperties.AutomationId="NextButton">
+                <Button x:Name="NotificationNextButton" Command="{x:Bind ViewModel.NotificationNextCommand}" HorizontalAlignment="Right" 
+                        Visibility="{x:Bind v:ViewConvert.BoolToVisibility(NotificationNextButton.IsEnabled), Mode=OneWay}" AutomationProperties.AutomationId="NextButton">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <TextBlock Text="{x:Bind NotificationNextButtonText(ViewModel.SelectedNotification), Mode=OneWay}" VerticalAlignment="Center" Margin="0,0,0,2"/>
                         <FontIcon Glyph="&#xE72A;" FontSize="14" VerticalAlignment="Center"/>
