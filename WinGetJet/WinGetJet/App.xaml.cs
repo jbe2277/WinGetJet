@@ -66,6 +66,7 @@ public partial class App : Application
             }
         });
         refreshCommand = new AsyncDelegateCommand(RefreshPackages);
+        // TODO: update and uninstall commands should be disabled when an operation is in progress for the selected app
         updateCommand = new AsyncDelegateCommand(UpdatePackage, CanUpdatePackage);
         uninstallCommand = new AsyncDelegateCommand(UninstallPackage, CanUninstallPackage);
         InitializeComponent();
@@ -163,7 +164,7 @@ public partial class App : Application
         state.ResultErrorCode = upgradeResult.ErrorCode;
         state.IsRebootRequired = upgradeResult.IsRebootRequired;
         Log.Default.Info("Update of {0} to version {1} completed with status {2}", app.Id, targetVersion.Version, upgradeResult);
-        shellViewModel.AddNotification(new("Update Completed", ResultToMessage(app), ResultToSeverity(app.InstallationOperationState)));
+        shellViewModel.AddNotification(new("Update", ResultToMessage(app), ResultToSeverity(app.InstallationOperationState)));
 
         await Task.Delay(TimeSpan.FromSeconds(1));
         await RefreshPackages();
@@ -195,7 +196,7 @@ public partial class App : Application
         state.ResultErrorCode = uninstallResult.ErrorCode;
         state.IsRebootRequired = uninstallResult.IsRebootRequired;
         Log.Default.Info("Uninstall of {0} completed with status {1}", app.Id, uninstallResult);
-        shellViewModel.AddNotification(new("Uninstall Completed", ResultToMessage(app), ResultToSeverity(app.InstallationOperationState)));
+        shellViewModel.AddNotification(new("Uninstall", ResultToMessage(app), ResultToSeverity(app.InstallationOperationState)));
 
         await Task.Delay(TimeSpan.FromSeconds(1));
         await RefreshPackages();
@@ -272,7 +273,7 @@ public partial class App : Application
     {
         var state = app.InstallationOperationState;
         var text = state.Result == InstallationResultStatus.Success ? $"Update of {app.Name} to version {app.InstalledVersion} completed." : $"Update of {app.Name} failed.";
-        if (state.ResultErrorCode != 0) text += $" (Error code: 0x{state.ResultErrorCode:X8})";
+        if (state.Result != InstallationResultStatus.Success) text += $" (Error code: 0x{state.ResultErrorCode:X8})";
         if (state.ResultException is not null) text += Environment.NewLine + state.ResultException.Message;
         if (state.IsRebootRequired) text += Environment.NewLine + "A reboot is required to complete the installation.";
         return text;
