@@ -144,7 +144,7 @@ public partial class App : Application
         var dialogTask = updateViewModel.ShowDialogAsync(mainViewModel.View);
 
         if (!await dialogTask) return;
-        Log.Default.Info("User confirmed update of {0} to version {1}", app.Id, targetVersion.Version);
+        Log.Default.Info("User confirmed update of {0} from version {1} to version {2}", app.Id, app.InstalledVersion, targetVersion.Version);
         var state = app.InstallationOperationState;
         state.Operation = InstallationOperation.Upgrade;
         state.Status = InstallationOperationStatus.InProgress;
@@ -164,6 +164,7 @@ public partial class App : Application
         state.ResultException = upgradeResult.Exception;
         state.ResultErrorCode = upgradeResult.ErrorCode;
         state.IsRebootRequired = upgradeResult.IsRebootRequired;
+        Log.Default.Info("Update of {0} to version {1} completed with status {2}", app.Id, targetVersion.Version, upgradeResult);
 
         await Task.Delay(TimeSpan.FromSeconds(1));
         await RefreshPackages();
@@ -195,6 +196,7 @@ public partial class App : Application
         state.ResultException = uninstallResult.Exception;
         state.ResultErrorCode = uninstallResult.ErrorCode;
         state.IsRebootRequired = uninstallResult.IsRebootRequired;
+        Log.Default.Info("Uninstall of {0} completed with status {1}", app.Id, uninstallResult);
 
         await Task.Delay(TimeSpan.FromSeconds(1));
         await RefreshPackages();
