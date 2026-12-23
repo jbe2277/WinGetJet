@@ -4,7 +4,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    xmlns:local="using:WinGetJet.Views"
+    xmlns:v="using:WinGetJet.Views"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     Title="WinGetJet"
     mc:Ignorable="d">
@@ -14,6 +14,7 @@
 
     <Grid>
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
@@ -28,6 +29,21 @@
             </TitleBar.Content>
         </TitleBar>
 
-        <Frame x:Name="RootFrame" Grid.Row="1" />
+        <InfoBar Grid.Row="1" IsOpen="{x:Bind v:ViewConvert.IsNotNull(ViewModel.SelectedNotification), Mode=OneWay}"
+                 Title="{x:Bind ViewModel.SelectedNotification.Title, Mode=OneWay}" Message="{x:Bind ViewModel.SelectedNotification.Message, Mode=OneWay}" 
+                 Severity="{x:Bind v:ShellWindow.ToUI(ViewModel.SelectedNotification.Severity), Mode=OneWay}"
+                 CloseButtonCommand="{x:Bind ViewModel.NotificationCloseCommand}"
+                 MaxWidth="1200" Margin="16,0" AutomationProperties.AutomationId="NotificationBar">
+            <InfoBar.ActionButton>
+                <Button Command="{x:Bind ViewModel.NotificationNextCommand}" HorizontalAlignment="Right" AutomationProperties.AutomationId="NextButton">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="{x:Bind NotificationNextButtonText(ViewModel.SelectedNotification), Mode=OneWay}" VerticalAlignment="Center" Margin="0,0,0,2"/>
+                        <FontIcon Glyph="&#xE72A;" FontSize="14" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+            </InfoBar.ActionButton>
+        </InfoBar>
+
+        <Frame x:Name="RootFrame" Grid.Row="2" MaxWidth="1200" Margin="16"/>
     </Grid>
 </Window>

@@ -11,6 +11,8 @@ public static class ViewConvert
 
     public static Visibility BoolToVisibility(bool value) => value ? Visibility.Visible : Visibility.Collapsed;
 
+    public static bool IsNotNull(object? value) => value is not null;
+
     public static Visibility IsVisible(object? value) => value switch
     {
         null => Visibility.Collapsed,

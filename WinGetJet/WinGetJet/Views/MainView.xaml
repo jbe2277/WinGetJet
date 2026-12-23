@@ -11,7 +11,7 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d" AutomationProperties.Name="MainView" AutomationProperties.AutomationId="MainView">
 
-    <Grid Padding="16" RowSpacing="8" MaxWidth="1200">
+    <Grid RowSpacing="8">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
