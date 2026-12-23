@@ -91,7 +91,6 @@ public partial class App : Application
         shellViewModel.ContentViewModel = mainViewModel;
         shellWindow.Activate();
 
-        mainViewModel.StatusText = "Retrieving installed packages...";
         mainViewModel.AppsSource.CollectionChanged += AppsSourceCollectionChanged;
         mainViewModel.AppsSource.CollectionItemChanged += AppsSourceCollectionItemChanged;
         try
@@ -102,12 +101,11 @@ public partial class App : Application
                 mainViewModel.AppsSource.Add(new AppModel(app.Id, app.Name, app.ProductCodes, app.InstalledVersion));
             mainViewModel.SelectedApp = mainViewModel.AppsView.FirstOrDefault();
             Log.Default.Info($"Retrieved {mainViewModel.AppsView.Count} installed packages in {Stopwatch.GetElapsedTime(timeStamp).TotalSeconds:F2} seconds.");
-
-            mainViewModel.StatusText = $"Retrieved {mainViewModel.AppsView.Count} installed packages.";
         }
         catch (Exception ex)
         {
-            mainViewModel.StatusText = $"Error retrieving installed packages: {ex.Message}";
+            Log.Default.Error(ex, "Error retrieving installed packages");
+            shellViewModel.AddNotification(new("Error retrieving installed packages", ex.Message, NotificationSeverity.Error));
         }
     }
 

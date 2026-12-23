@@ -40,8 +40,6 @@ public class MainViewModel : ViewModelCore<IMainView>, IFilterable
 
     public AppModel? SelectedApp { get; set => SetProperty(ref field, value); }
 
-    public string? StatusText { get; set => SetProperty(ref field, value); }
-
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
