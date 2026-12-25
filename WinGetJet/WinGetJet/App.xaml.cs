@@ -155,9 +155,10 @@ public partial class App : Application
                 state.BytesToDownload = x.BytesRequired;
                 state.BytesDownloaded = x.BytesDownloaded;
                 state.DownloadProgress = x.DownloadProgress;
-                state.InstallProgress = x.InstallationProgress;
+                state.InstallProgress = Math.Min(x.InstallationProgress, 0.99);
             }, uiTaskScheduler);
         }, CancellationToken.None);
+        state.InstallProgress = 1.0;
         state.Status = InstallationOperationStatus.Completed;
         state.Result = upgradeResult.Status.ToModel();
         state.ResultException = upgradeResult.Exception;
@@ -187,9 +188,10 @@ public partial class App : Application
         state.Reset();
         var uninstallResult = await winGetClient.UninstallAsync(app.Id, x =>
         {
-            TaskHelper.Run(() => state.InstallProgress = x.UninstallationProgress, uiTaskScheduler);
+            TaskHelper.Run(() => state.InstallProgress = Math.Min(x.UninstallationProgress, 0.99), uiTaskScheduler);
         }, CancellationToken.None);
-
+        
+        state.InstallProgress = 1.0;
         state.Status = InstallationOperationStatus.Completed;
         state.Result = uninstallResult.Status.ToModel();
         state.ResultException = uninstallResult.Exception;
