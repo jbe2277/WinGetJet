@@ -103,13 +103,13 @@ public class UpgradeTests : UITest
         Assert.Equal("Uninstall", notificationBar.Title.Text);
         Assert.Equal("2/2", notificationBar.NextButtonText.Text);
         notificationBar.NextButton.Click();
-        Assert.Equal("Update", notificationBar.Title.Text);
+        Retry.WhileFalse(() => notificationBar.Title.Text == "Update", throwOnTimeout: true);
         Assert.Equal("1/2", notificationBar.NextButtonText.Text);
         notificationBar.NextButton.Click();
-        Assert.Equal("Uninstall", notificationBar.Title.Text);
+        Retry.WhileFalse(() => notificationBar.Title.Text == "Uninstall", throwOnTimeout: true);
         Assert.Equal("2/2", notificationBar.NextButtonText.Text);
         notificationBar.CloseButton.Click();
-        Assert.Equal("Update", notificationBar.Title.Text);
+        Retry.WhileFalse(() => notificationBar.Title.Text == "Update", throwOnTimeout: true);
         notificationBar.CloseButton.Click();
         Assert.True(notificationBar.IsOffscreen);
     }
