@@ -38,7 +38,7 @@
                 <Button x:Name="NotificationNextButton" Command="{x:Bind ViewModel.NotificationNextCommand}" HorizontalAlignment="Right" 
                         Visibility="{x:Bind v:ViewConvert.BoolToVisibility(NotificationNextButton.IsEnabled), Mode=OneWay}" AutomationProperties.AutomationId="NextButton">
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <TextBlock Text="{x:Bind NotificationNextButtonText(ViewModel.SelectedNotification), Mode=OneWay}" VerticalAlignment="Center" Margin="0,0,0,2"/>
+                        <TextBlock Text="{x:Bind NotificationNextButtonText(ViewModel.SelectedNotification), Mode=OneWay}" VerticalAlignment="Center" Margin="0,0,0,2" AutomationProperties.AutomationId="NextButtonText"/>
                         <FontIcon Glyph="&#xE72A;" FontSize="14" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
