@@ -88,8 +88,9 @@ public partial class App : Application
             UpdateCommand = updateCommand,
             UninstallCommand = uninstallCommand
         };
-        mainViewModel.PropertyChanged += (_, e) => { if (e.PropertyName is nameof(MainViewModel.SelectedApp)) { DelegateCommand.RaiseCanExecuteChanged(updateCommand, uninstallCommand); } };
+        mainViewModel.PropertyChanged += MainViewModelPropertyChanged;
         shellViewModel.ContentViewModel = mainViewModel;
+        shellViewModel.IsLoading = true;
         shellWindow.Activate();
 
         mainViewModel.AppsSource.CollectionChanged += AppsSourceCollectionChanged;
@@ -97,6 +98,7 @@ public partial class App : Application
         try
         {
             var timeStamp = Stopwatch.GetTimestamp();
+            await Task.Delay(10_000);  // TODO: Remove this delay after testing; it is only to simulate a long-running operation for testing the splash screen
             var packages = await winGetClient.GetInstalledPackagesAsync();
             foreach (var app in packages.OrderBy(a => a.Name))
                 mainViewModel.AppsSource.Add(new AppModel(app.Id, app.Name, app.ProductCodes, app.InstalledVersion));
@@ -107,6 +109,10 @@ public partial class App : Application
         {
             Log.Default.Error(ex, "Error retrieving installed packages");
             shellViewModel.AddNotification(new("Error retrieving installed packages", ex.Message, NotificationSeverity.Error));
+        }
+        finally
+        {
+            shellViewModel.IsLoading = false;
         }
     }
 
@@ -203,6 +209,14 @@ public partial class App : Application
 
         await Task.Delay(TimeSpan.FromSeconds(1));
         await RefreshPackages();
+    }
+
+    private void MainViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(MainViewModel.SelectedApp))
+        {
+            DelegateCommand.RaiseCanExecuteChanged(updateCommand, uninstallCommand);
+        }
     }
 
     private void AppsSourceCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)

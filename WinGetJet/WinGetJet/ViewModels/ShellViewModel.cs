@@ -25,6 +25,8 @@ public class ShellViewModel : ViewModelCore<IShellView>, INotificationService
 
     public IViewModelCore? ContentViewModel { get; set => SetProperty(ref field, value); }
 
+    public bool IsLoading { get; set => SetProperty(ref field, value); }
+
     public IReadOnlyObservableList<Notification> Notifications => notifications;
 
     public Notification? SelectedNotification { get; set => SetProperty(ref field, value); }
