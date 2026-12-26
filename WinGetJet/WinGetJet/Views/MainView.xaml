@@ -11,11 +11,10 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d" AutomationProperties.Name="MainView" AutomationProperties.AutomationId="MainView">
 
-    <Grid Padding="16" RowSpacing="8" MaxWidth="1200">
+    <Grid RowSpacing="8">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
         <Grid Grid.Row="0">
@@ -164,10 +163,6 @@
                                     <ProgressBar Maximum="100" Value="{x:Bind v:ViewConvert.ToPercent(ViewModel.SelectedApp.InstallationOperationState.InstallProgress), Mode=OneWay, FallbackValue=0}"
                                                  AutomationProperties.AutomationId="InstallProgressBar"/>
                                 </StackPanel>
-                                <TextBlock TextWrapping="Wrap" IsTextSelectionEnabled="True"
-                                           Visibility="{x:Bind v:MainView.IsOperationCompleted(ViewModel.SelectedApp.InstallationOperationState.Status), Mode=OneWay, FallbackValue=Collapsed}"
-                                           Text="{x:Bind v:MainView.ResultInfo(ViewModel.SelectedApp.InstallationOperationState.Operation, ViewModel.SelectedApp.InstallationOperationState.Result, ViewModel.SelectedApp.InstallationOperationState.ResultErrorCode, ViewModel.SelectedApp.InstallationOperationState.ResultException, ViewModel.SelectedApp.InstallationOperationState.IsRebootRequired), Mode=OneWay, FallbackValue=''}"
-                                           AutomationProperties.AutomationId="OperationResultTextBlock"/>
                             </StackPanel>
                         </StackPanel>
 
@@ -284,7 +279,5 @@
                 </ScrollViewer>
             </Grid>
         </Grid>
-
-        <TextBlock Grid.Row="2" Text="{x:Bind ViewModel.StatusText, Mode=OneWay}" />
     </Grid>
 </Page>

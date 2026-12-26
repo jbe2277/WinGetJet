@@ -98,6 +98,20 @@ public class UpgradeTests : UITest
         Capture.Screen().ToFile(GetScreenshotFile($"{screenshotCounter++:D3}_UninstallCompleted"));
         Thread.Sleep(1000);
         Capture.Screen().ToFile(GetScreenshotFile($"{screenshotCounter++:D3}_UninstallCompleted"));
+
+        var notificationBar = window.NotificationBar;
+        Assert.Equal("Uninstall", notificationBar.Title.Text);
+        Assert.Equal("2/2", notificationBar.NextButtonText.Text);
+        notificationBar.NextButton.Click();
+        Retry.WhileFalse(() => notificationBar.Title.Text == "Update", throwOnTimeout: true);
+        Assert.Equal("1/2", notificationBar.NextButtonText.Text);
+        notificationBar.NextButton.Click();
+        Retry.WhileFalse(() => notificationBar.Title.Text == "Uninstall", throwOnTimeout: true);
+        Assert.Equal("2/2", notificationBar.NextButtonText.Text);
+        notificationBar.CloseButton.Click();
+        Retry.WhileFalse(() => notificationBar.Title.Text == "Update", throwOnTimeout: true);
+        notificationBar.CloseButton.Click();
+        Assert.True(notificationBar.IsOffscreen);
     }
 
     private static async Task<CatalogPackage> FindPackageAsync(PackageManager manager, string packageId)

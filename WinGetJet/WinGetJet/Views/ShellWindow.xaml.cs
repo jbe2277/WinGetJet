@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using System.Waf.Foundation;
+using WinGetJet.Services;
 using WinGetJet.ViewModels;
 
 namespace WinGetJet.Views;
@@ -44,4 +45,16 @@ public sealed partial class ShellWindow : Window, IShellView
     {
         SearchBox.Width = Math.Clamp(e.NewSize.Width * 0.4, 200, 400);
     }
+
+
+    internal static InfoBarSeverity ToUI(NotificationSeverity severity) => severity switch
+    {
+        NotificationSeverity.Info => InfoBarSeverity.Informational,
+        NotificationSeverity.Success => InfoBarSeverity.Success,
+        NotificationSeverity.Warning => InfoBarSeverity.Warning,
+        NotificationSeverity.Error => InfoBarSeverity.Error,
+        _ => throw new ArgumentOutOfRangeException(nameof(severity), severity, null)
+    };
+
+    internal string NotificationNextButtonText(Notification? notification) => $"{ViewModel.Notifications.IndexOf(notification) + 1}/{ViewModel.Notifications.Count}";
 }

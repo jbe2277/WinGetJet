@@ -66,6 +66,7 @@ public partial class App : Application
             }
         });
         refreshCommand = new AsyncDelegateCommand(RefreshPackages);
+        // TODO: update and uninstall commands should be disabled when an operation is in progress for the selected app
         updateCommand = new AsyncDelegateCommand(UpdatePackage, CanUpdatePackage);
         uninstallCommand = new AsyncDelegateCommand(UninstallPackage, CanUninstallPackage);
         InitializeComponent();
@@ -91,7 +92,6 @@ public partial class App : Application
         shellViewModel.ContentViewModel = mainViewModel;
         shellWindow.Activate();
 
-        mainViewModel.StatusText = "Retrieving installed packages...";
         mainViewModel.AppsSource.CollectionChanged += AppsSourceCollectionChanged;
         mainViewModel.AppsSource.CollectionItemChanged += AppsSourceCollectionItemChanged;
         try
@@ -102,12 +102,11 @@ public partial class App : Application
                 mainViewModel.AppsSource.Add(new AppModel(app.Id, app.Name, app.ProductCodes, app.InstalledVersion));
             mainViewModel.SelectedApp = mainViewModel.AppsView.FirstOrDefault();
             Log.Default.Info($"Retrieved {mainViewModel.AppsView.Count} installed packages in {Stopwatch.GetElapsedTime(timeStamp).TotalSeconds:F2} seconds.");
-
-            mainViewModel.StatusText = $"Retrieved {mainViewModel.AppsView.Count} installed packages.";
         }
         catch (Exception ex)
         {
-            mainViewModel.StatusText = $"Error retrieving installed packages: {ex.Message}";
+            Log.Default.Error(ex, "Error retrieving installed packages");
+            shellViewModel.AddNotification(new("Error retrieving installed packages", ex.Message, NotificationSeverity.Error));
         }
     }
 
@@ -156,15 +155,18 @@ public partial class App : Application
                 state.BytesToDownload = x.BytesRequired;
                 state.BytesDownloaded = x.BytesDownloaded;
                 state.DownloadProgress = x.DownloadProgress;
-                state.InstallProgress = x.InstallationProgress;
+                state.InstallProgress = Math.Min(x.InstallationProgress, 0.99);
             }, uiTaskScheduler);
         }, CancellationToken.None);
+        state.InstallProgress = 1.0;
         state.Status = InstallationOperationStatus.Completed;
         state.Result = upgradeResult.Status.ToModel();
         state.ResultException = upgradeResult.Exception;
         state.ResultErrorCode = upgradeResult.ErrorCode;
         state.IsRebootRequired = upgradeResult.IsRebootRequired;
         Log.Default.Info("Update of {0} to version {1} completed with status {2}", app.Id, targetVersion.Version, upgradeResult);
+        shellViewModel.AddNotification(ResultToNotification("Update", $"Update of {app.Name} to version {targetVersion.Version} completed.", 
+            $"Update of {app.Name} to version {targetVersion.Version} failed.", app));
 
         await Task.Delay(TimeSpan.FromSeconds(1));
         await RefreshPackages();
@@ -187,16 +189,17 @@ public partial class App : Application
         state.Reset();
         var uninstallResult = await winGetClient.UninstallAsync(app.Id, x =>
         {
-            TaskHelper.Run(() => state.InstallProgress = x.UninstallationProgress, uiTaskScheduler);
+            TaskHelper.Run(() => state.InstallProgress = Math.Min(x.UninstallationProgress, 0.99), uiTaskScheduler);
         }, CancellationToken.None);
-
-        // TODO: The result information is not being displayed in the UI - after Refresh the package is removed.
+        
+        state.InstallProgress = 1.0;
         state.Status = InstallationOperationStatus.Completed;
         state.Result = uninstallResult.Status.ToModel();
         state.ResultException = uninstallResult.Exception;
         state.ResultErrorCode = uninstallResult.ErrorCode;
         state.IsRebootRequired = uninstallResult.IsRebootRequired;
         Log.Default.Info("Uninstall of {0} completed with status {1}", app.Id, uninstallResult);
+        shellViewModel.AddNotification(ResultToNotification("Uninstall", $"Uninstall of {app.Name} completed.", $"Uninstall of {app.Name} failed.", app));
 
         await Task.Delay(TimeSpan.FromSeconds(1));
         await RefreshPackages();
@@ -267,5 +270,16 @@ public partial class App : Application
     private void ShellWindowClosed(object sender, WindowEventArgs args)
     {
         Log.Default.Info("{0} closed", ApplicationInfo.ProductName);
+    }
+
+    private static Notification ResultToNotification(string title, string successMessage, string failedMessage, AppModel app)
+    {
+        var state = app.InstallationOperationState;
+        var text = state.Result == InstallationResultStatus.Success ? successMessage : failedMessage;
+        if (state.Result != InstallationResultStatus.Success) text += $" (Error code: 0x{state.ResultErrorCode:X8})";
+        if (state.ResultException is not null) text += Environment.NewLine + state.ResultException.Message;
+        if (state.IsRebootRequired) text += Environment.NewLine + "A reboot is required to complete the installation.";
+        var severity = state.Result == InstallationResultStatus.Success ? NotificationSeverity.Success : NotificationSeverity.Error;
+        return new(title, text, severity);
     }
 }
