@@ -13,7 +13,6 @@ public sealed partial class ShellWindow : Window, IShellView
 {
     private readonly ThrottledAction updateFilterAction;
     private readonly UISettings uiSettings = new();
-    private bool isRootLoaded;
     private bool isLoadingViewClosing;
 
     public ShellWindow()
@@ -29,17 +28,7 @@ public sealed partial class ShellWindow : Window, IShellView
 
     public ShellViewModel ViewModel => (ShellViewModel)DataContext!;
 
-    public object? DataContext 
-    { 
-        get;
-        set
-        {
-            if (field is INotifyPropertyChanged oldViewModel) oldViewModel.PropertyChanged -= ViewModelPropertyChanged;
-            field = value;
-            if (field is INotifyPropertyChanged newViewModel) newViewModel.PropertyChanged += ViewModelPropertyChanged;
-            UpdateLoadingState();
-        }
-    }
+    public object? DataContext { get; set; }
 
     public object? ContentPage 
     { 
@@ -49,7 +38,7 @@ public sealed partial class ShellWindow : Window, IShellView
 
     private void RootGridLoaded(object sender, RoutedEventArgs e)
     {
-        isRootLoaded = true;
+        ViewModel.PropertyChanged += ViewModelPropertyChanged;
         UpdateLoadingState();
     }
 
@@ -60,7 +49,7 @@ public sealed partial class ShellWindow : Window, IShellView
 
     private async void UpdateLoadingState()
     {
-        if (!isRootLoaded || isLoadingViewClosing || DataContext is not ShellViewModel { IsLoading: false }) return;
+        if (isLoadingViewClosing || DataContext is not ShellViewModel { IsLoading: false }) return;
         isLoadingViewClosing = true;
         SearchBox.IsEnabled = true;
         RootFrame.IsEnabled = true;
