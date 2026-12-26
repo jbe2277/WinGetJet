@@ -90,6 +90,7 @@ public partial class App : Application
         };
         mainViewModel.PropertyChanged += MainViewModelPropertyChanged;
         shellViewModel.ContentViewModel = mainViewModel;
+        shellViewModel.IsLoading = true;
         shellWindow.Activate();
 
         mainViewModel.AppsSource.CollectionChanged += AppsSourceCollectionChanged;
@@ -107,6 +108,10 @@ public partial class App : Application
         {
             Log.Default.Error(ex, "Error retrieving installed packages");
             shellViewModel.AddNotification(new("Error retrieving installed packages", ex.Message, NotificationSeverity.Error));
+        }
+        finally
+        {
+            shellViewModel.IsLoading = false;
         }
     }
 

@@ -1,7 +1,10 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using System.ComponentModel;
+using System.Waf.Applications;
 using System.Waf.Foundation;
 using Windows.Graphics;
+using Windows.UI.ViewManagement;
 using WinGetJet.Services;
 using WinGetJet.ViewModels;
 
@@ -10,6 +13,8 @@ namespace WinGetJet.Views;
 public sealed partial class ShellWindow : Window, IShellView
 {
     private readonly ThrottledAction updateFilterAction;
+    private readonly UISettings uiSettings = new();
+    private bool isLoadingViewClosing;
 
     public ShellWindow()
     {
@@ -30,6 +35,31 @@ public sealed partial class ShellWindow : Window, IShellView
     { 
         get => RootFrame.Content;
         set => RootFrame.Content = value;
+    }
+
+    public string ProductName => ApplicationInfo.ProductName;
+
+    private void RootGridLoaded(object sender, RoutedEventArgs e)
+    {
+        ViewModel.PropertyChanged += ViewModelPropertyChanged;
+        UpdateLoadingState();
+    }
+
+    private void ViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(ShellViewModel.IsLoading)) UpdateLoadingState();
+    }
+
+    private async void UpdateLoadingState()
+    {
+        if (isLoadingViewClosing || DataContext is not ShellViewModel { IsLoading: false }) return;
+        isLoadingViewClosing = true;
+        SearchBox.IsEnabled = true;
+        RootFrame.IsEnabled = true;
+        if (uiSettings.AnimationsEnabled) ContentRevealStoryboard.Begin();
+        else RootFrame.Opacity = 1;
+        await LoadingView.HideAsync();
+        RootGrid.Children.Remove(LoadingView);
     }
 
     private void UpdateFilter()
