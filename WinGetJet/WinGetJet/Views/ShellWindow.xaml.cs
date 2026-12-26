@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using System.Waf.Foundation;
+using Windows.Graphics;
 using WinGetJet.Services;
 using WinGetJet.ViewModels;
 
@@ -15,6 +16,7 @@ public sealed partial class ShellWindow : Window, IShellView
         updateFilterAction = new ThrottledAction(UpdateFilter, ThrottledActionMode.InvokeOnlyIfIdleForDelayTime, TimeSpan.FromMilliseconds(300));
         InitializeComponent();
         AppWindow.SetIcon("Assets/AppIcon.ico");
+        AppWindow.Resize(new SizeInt32(1300, AppWindow.Size.Height));
 
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
