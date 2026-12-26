@@ -88,7 +88,7 @@ public partial class App : Application
             UpdateCommand = updateCommand,
             UninstallCommand = uninstallCommand
         };
-        mainViewModel.PropertyChanged += (_, e) => { if (e.PropertyName is nameof(MainViewModel.SelectedApp)) { DelegateCommand.RaiseCanExecuteChanged(updateCommand, uninstallCommand); } };
+        mainViewModel.PropertyChanged += MainViewModelPropertyChanged;
         shellViewModel.ContentViewModel = mainViewModel;
         shellWindow.Activate();
 
@@ -203,6 +203,14 @@ public partial class App : Application
 
         await Task.Delay(TimeSpan.FromSeconds(1));
         await RefreshPackages();
+    }
+
+    private void MainViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(MainViewModel.SelectedApp))
+        {
+            DelegateCommand.RaiseCanExecuteChanged(updateCommand, uninstallCommand);
+        }
     }
 
     private void AppsSourceCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
