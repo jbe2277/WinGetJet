@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using System.Waf.Applications;
+using Windows.UI;
 using Windows.UI.ViewManagement;
 
 namespace WinGetJet.Views;
@@ -13,8 +14,8 @@ public sealed partial class LoadingView : UserControl
     {
         InitializeComponent();
         // Fade the glow to a fully transparent accent color to avoid a dark fringe at the gradient edge
-        if (Application.Current.Resources.TryGetValue("SystemAccentColor", out var accent) && accent is Windows.UI.Color accentColor)
-            GlowEdgeStop.Color = Windows.UI.Color.FromArgb(0, accentColor.R, accentColor.G, accentColor.B);
+        if (Application.Current.Resources.TryGetValue("SystemAccentColor", out var accent) && accent is Color accentColor)
+            GlowEdgeStop.Color = Color.FromArgb(0, accentColor.R, accentColor.G, accentColor.B);
         Loaded += LoadedHandler;
         Unloaded += UnloadedHandler;
     }
