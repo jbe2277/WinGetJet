@@ -14,45 +14,8 @@
 
     <Grid x:Name="RootGrid" Loaded="RootGridLoaded">
         <Grid.Resources>
-            <!-- Fluent motion: entrance uses a decelerate curve, exit uses an accelerate curve -->
-            <Storyboard x:Key="LoadingEnterStoryboard">
-                <DoubleAnimationUsingKeyFrames Storyboard.TargetName="LoadingPanel" Storyboard.TargetProperty="Opacity">
-                    <DiscreteDoubleKeyFrame KeyTime="0:0:0" Value="0" />
-                    <SplineDoubleKeyFrame KeyTime="0:0:0.5" KeySpline="0,0 0,1" Value="1" />
-                </DoubleAnimationUsingKeyFrames>
-                <DoubleAnimationUsingKeyFrames Storyboard.TargetName="LoadingPanelTranslate" Storyboard.TargetProperty="Y">
-                    <DiscreteDoubleKeyFrame KeyTime="0:0:0" Value="24" />
-                    <SplineDoubleKeyFrame KeyTime="0:0:0.6" KeySpline="0,0 0,1" Value="0" />
-                </DoubleAnimationUsingKeyFrames>
-            </Storyboard>
-
-            <Storyboard x:Key="LoadingGlowStoryboard" RepeatBehavior="Forever" AutoReverse="True">
-                <DoubleAnimation Storyboard.TargetName="LoadingGlowScale" Storyboard.TargetProperty="ScaleX" From="0.85" To="1.1" Duration="0:0:1.6">
-                    <DoubleAnimation.EasingFunction>
-                        <SineEase EasingMode="EaseInOut" />
-                    </DoubleAnimation.EasingFunction>
-                </DoubleAnimation>
-                <DoubleAnimation Storyboard.TargetName="LoadingGlowScale" Storyboard.TargetProperty="ScaleY" From="0.85" To="1.1" Duration="0:0:1.6">
-                    <DoubleAnimation.EasingFunction>
-                        <SineEase EasingMode="EaseInOut" />
-                    </DoubleAnimation.EasingFunction>
-                </DoubleAnimation>
-                <DoubleAnimation Storyboard.TargetName="LoadingGlow" Storyboard.TargetProperty="Opacity" From="0.25" To="0.5" Duration="0:0:1.6">
-                    <DoubleAnimation.EasingFunction>
-                        <SineEase EasingMode="EaseInOut" />
-                    </DoubleAnimation.EasingFunction>
-                </DoubleAnimation>
-            </Storyboard>
-
-            <Storyboard x:Key="LoadingExitStoryboard">
-                <DoubleAnimationUsingKeyFrames Storyboard.TargetName="LoadingOverlay" Storyboard.TargetProperty="Opacity">
-                    <DiscreteDoubleKeyFrame KeyTime="0:0:0" Value="1" />
-                    <SplineDoubleKeyFrame KeyTime="0:0:0.2" KeySpline="1,0 1,1" Value="0" />
-                </DoubleAnimationUsingKeyFrames>
-                <DoubleAnimationUsingKeyFrames Storyboard.TargetName="LoadingPanelTranslate" Storyboard.TargetProperty="Y">
-                    <DiscreteDoubleKeyFrame KeyTime="0:0:0" Value="0" />
-                    <SplineDoubleKeyFrame KeyTime="0:0:0.2" KeySpline="1,0 1,1" Value="-16" />
-                </DoubleAnimationUsingKeyFrames>
+            <!-- Fluent motion: content enters with a decelerate curve after the loading view starts fading out -->
+            <Storyboard x:Name="ContentRevealStoryboard">
                 <DoubleAnimationUsingKeyFrames Storyboard.TargetName="RootFrame" Storyboard.TargetProperty="Opacity">
                     <DiscreteDoubleKeyFrame KeyTime="0:0:0.15" Value="0" />
                     <SplineDoubleKeyFrame KeyTime="0:0:0.55" KeySpline="0,0 0,1" Value="1" />
@@ -102,37 +65,6 @@
             </Frame.RenderTransform>
         </Frame>
 
-        <Grid x:Name="LoadingOverlay" Grid.Row="1" Grid.RowSpan="2" Background="Transparent"
-              AutomationProperties.AutomationId="LoadingOverlay" AutomationProperties.Name="Loading installed apps">
-            <StackPanel x:Name="LoadingPanel" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,48" Opacity="0">
-                <StackPanel.RenderTransform>
-                    <TranslateTransform x:Name="LoadingPanelTranslate" />
-                </StackPanel.RenderTransform>
-
-                <Grid Width="200" Height="200" HorizontalAlignment="Center">
-                    <Ellipse x:Name="LoadingGlow" Opacity="0.35" RenderTransformOrigin="0.5,0.5">
-                        <Ellipse.RenderTransform>
-                            <ScaleTransform x:Name="LoadingGlowScale" />
-                        </Ellipse.RenderTransform>
-                        <Ellipse.Fill>
-                            <RadialGradientBrush>
-                                <GradientStop Offset="0" Color="{ThemeResource SystemAccentColor}" />
-                                <GradientStop x:Name="LoadingGlowEdgeStop" Offset="1" Color="Transparent" />
-                            </RadialGradientBrush>
-                        </Ellipse.Fill>
-                    </Ellipse>
-                    <Image Source="ms-appx:///Assets/Square44x44Logo.targetsize-256_altform-unplated.png" Width="96" Height="96" />
-                </Grid>
-
-                <TextBlock Text="WinGetJet" Style="{StaticResource TitleTextBlockStyle}" HorizontalAlignment="Center" />
-                <TextBlock Text="Your installed apps, up to date" Style="{StaticResource BodyTextBlockStyle}" 
-                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Center" Margin="0,4,0,0" />
-
-                <ProgressRing x:Name="LoadingProgressRing" IsActive="True" Width="32" Height="32" Margin="0,40,0,0" 
-                              AutomationProperties.Name="Loading installed apps" />
-                <TextBlock Text="Loading installed apps…" Style="{StaticResource CaptionTextBlockStyle}" 
-                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Center" Margin="0,12,0,0" />
-            </StackPanel>
-        </Grid>
+        <v:LoadingView x:Name="LoadingView" Grid.Row="1" Grid.RowSpan="2" AutomationProperties.AutomationId="LoadingView" />
     </Grid>
 </Window>
