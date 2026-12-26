@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using System.ComponentModel;
+using System.Waf.Applications;
 using System.Waf.Foundation;
 using Windows.Graphics;
 using Windows.UI.ViewManagement;
@@ -35,6 +36,8 @@ public sealed partial class ShellWindow : Window, IShellView
         get => RootFrame.Content;
         set => RootFrame.Content = value;
     }
+
+    public string ProductName => ApplicationInfo.ProductName;
 
     private void RootGridLoaded(object sender, RoutedEventArgs e)
     {

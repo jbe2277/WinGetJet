@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using System.Waf.Applications;
 using Windows.UI.ViewManagement;
 
 namespace WinGetJet.Views;
@@ -17,6 +18,8 @@ public sealed partial class LoadingView : UserControl
         Loaded += LoadedHandler;
         Unloaded += UnloadedHandler;
     }
+
+    public string ProductName => ApplicationInfo.ProductName;
 
     public Task HideAsync()
     {

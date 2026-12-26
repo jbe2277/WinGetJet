@@ -71,7 +71,11 @@ internal class MockWinGetClient : IWinGetClient
 
     public void InvalidateCache() { }
 
-    public Task<IReadOnlyList<PackageInfo>> GetInstalledPackagesAsync(CancellationToken cancellation) => Task.FromResult<IReadOnlyList<PackageInfo>>(installedPackages);
+    public async Task<IReadOnlyList<PackageInfo>> GetInstalledPackagesAsync(CancellationToken cancellation)
+    {
+        await Task.Delay(2000, cancellation);
+        return installedPackages;
+    }
 
     public Task<PackageDetails?> LoadDetailsAsync(string id, PackageVersionKey? version, CancellationToken cancellation) => Task.FromResult(packageDetails.FirstOrDefault(x => x.Id == id));
 

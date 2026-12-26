@@ -98,7 +98,6 @@ public partial class App : Application
         try
         {
             var timeStamp = Stopwatch.GetTimestamp();
-            await Task.Delay(10_000);  // TODO: Remove this delay after testing; it is only to simulate a long-running operation for testing the splash screen
             var packages = await winGetClient.GetInstalledPackagesAsync();
             foreach (var app in packages.OrderBy(a => a.Name))
                 mainViewModel.AppsSource.Add(new AppModel(app.Id, app.Name, app.ProductCodes, app.InstalledVersion));
