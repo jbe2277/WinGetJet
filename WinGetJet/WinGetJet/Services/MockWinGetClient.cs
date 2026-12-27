@@ -1,6 +1,6 @@
 ﻿using Microsoft.Management.Deployment;
 using Windows.System;
-using WindowsPackageManager;
+using WinGetPackageManager.ComInterop;
 
 namespace WinGetJet.Services;
 

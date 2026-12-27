@@ -2,7 +2,7 @@
 using System.Runtime.InteropServices;
 using Windows.System;
 
-namespace WindowsPackageManager;
+namespace WinGetPackageManager.ComInterop;
 
 public record PackageInfo(string Id, string Name, IReadOnlyList<string> ProductCodes, string? InstalledVersion);
 

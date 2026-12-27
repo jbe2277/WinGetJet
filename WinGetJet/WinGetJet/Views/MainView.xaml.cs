@@ -1,6 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using WindowsPackageManager;
+using WinGetPackageManager.ComInterop;
 using WinGetJet.Models;
 using WinGetJet.ViewModels;
 

@@ -9,7 +9,7 @@
     <File Path="Directory.Packages.props" />
     <File Path="global.json" />
   </Folder>
-  <Project Path="WindowsPackageManager.Tests/WindowsPackageManager.Tests.csproj">
+  <Project Path="WinGetPackageManager.ComInterop.Tests/WinGetPackageManager.ComInterop.Tests.csproj">
     <Platform Solution="*|ARM64" Project="ARM64" />
     <Platform Solution="*|x64" Project="x64" />
   </Project>

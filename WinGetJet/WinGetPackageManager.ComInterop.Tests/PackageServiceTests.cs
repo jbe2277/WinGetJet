@@ -1,6 +1,6 @@
 ﻿using Microsoft.Management.Deployment;
 
-namespace WindowsPackageManager.Tests;
+namespace WinGetPackageManager.ComInterop.Tests;
 
 public class PackageServiceTests
 {

@@ -8,7 +8,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Waf.Applications;
 using System.Waf.Foundation;
-using WindowsPackageManager;
+using WinGetPackageManager.ComInterop;
 using WinGetJet.Models;
 using WinGetJet.Services;
 using WinGetJet.ViewModels;
