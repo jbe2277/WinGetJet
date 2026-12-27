@@ -59,7 +59,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\WinGetPackageManager.Abstractions\WinGetPackageManager.Abstractions.csproj" />
     <ProjectReference Include="..\WinGetPackageManager.ComInterop\WinGetPackageManager.ComInterop.csproj" />
   </ItemGroup>
 
