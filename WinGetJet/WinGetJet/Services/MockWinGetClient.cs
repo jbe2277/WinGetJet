@@ -1,6 +1,4 @@
-﻿using Microsoft.Management.Deployment;
-using Windows.System;
-using WindowsPackageManager;
+﻿using WinGetPackageManager.Abstractions;
 
 namespace WinGetJet.Services;
 
@@ -59,12 +57,7 @@ internal class MockWinGetClient : IWinGetClient
                 Documentations: [new("Wiki", new Uri("https://github.com/git-for-windows/git/wiki"))],
                 Tags: ["git", "vcs"],
                 Agreements: [],
-                InstallRequirements: new(
-                    InstallerType: PackageInstallerType.Inno,
-                    Architecture: ProcessorArchitecture.X64,
-                    Scope: PackageInstallerScope.System,
-                    Elevation: ElevationRequirement.ElevatesSelf,
-                    IsInstallerAvailable: true)
+                InstallRequirements: new(true, true)
             )
         )
     ];
@@ -79,37 +72,36 @@ internal class MockWinGetClient : IWinGetClient
 
     public Task<PackageDetails?> LoadDetailsAsync(string id, PackageVersionKey? version, CancellationToken cancellation) => Task.FromResult(packageDetails.FirstOrDefault(x => x.Id == id));
 
-    public async Task<PackageInstallResult> UpgradeAsync(string id, PackageVersionKey version, bool acceptPackageAgreements, Action<InstallProgress>? progress, CancellationToken cancellation)
+    public async Task<PackageInstallResult> UpgradeAsync(string id, PackageVersionKey version, bool acceptPackageAgreements, Action<PackageInstallProgress>? progress, CancellationToken cancellation)
     {
         cancellation.ThrowIfCancellationRequested();
         var packageIndex = installedPackages.FindIndex(x => x.Id == id);
         var detailsIndex = packageDetails.FindIndex(x => x.Id == id);
         if (packageIndex < 0 || detailsIndex < 0)
-            return new(InstallResultStatus.CatalogError, new InvalidOperationException($"Package not found: {id}"), 0, false);
+            return new(PackageInstallStatus.CatalogError, new InvalidOperationException($"Package not found: {id}"), 0, false);
 
         var details = packageDetails[detailsIndex];
         var targetVersion = details.AvailableVersions.FirstOrDefault(x => version.Version is null
             ? x.Kind == PackageVersionKind.DefaultInstall
             : x.Kind == PackageVersionKind.Available && x.Version == version.Version);
         if (targetVersion is null)
-            return new(InstallResultStatus.NoApplicableUpgrade, new InvalidOperationException($"Package version not found: {version.Version}"), 0, false);
+            return new(PackageInstallStatus.NoApplicableUpgrade, new InvalidOperationException($"Package version not found: {version.Version}"), 0, false);
         if (!acceptPackageAgreements && details.VersionDetails.Agreements.Count > 0)
-            return new(InstallResultStatus.PackageAgreementsNotAccepted, null, 0, false);
+            return new(PackageInstallStatus.PackageAgreementsNotAccepted, null, 0, false);
 
         const ulong bytesRequired = 60_000_000;
-        progress?.Invoke(new InstallProgress(PackageInstallProgressState.Queued, 0, bytesRequired, 0, 0));
+        progress?.Invoke(new PackageInstallProgress(0, bytesRequired, 0, 0));
         for (int step = 1; step <= 10; step++)
         {
             await Task.Delay(250, cancellation);
             var downloadProgress = step / 10.0;
-            progress?.Invoke(new InstallProgress(PackageInstallProgressState.Downloading, (ulong)(bytesRequired * downloadProgress), bytesRequired, downloadProgress, 0));
+            progress?.Invoke(new PackageInstallProgress((ulong)(bytesRequired * downloadProgress), bytesRequired, downloadProgress, 0));
         }
         for (int step = 1; step <= 10; step++)
         {
             await Task.Delay(250, cancellation);
-            progress?.Invoke(new InstallProgress(PackageInstallProgressState.Installing, bytesRequired, bytesRequired, 1, step / 10.0));
+            progress?.Invoke(new PackageInstallProgress(bytesRequired, bytesRequired, 1, step / 10.0));
         }
-        progress?.Invoke(new InstallProgress(PackageInstallProgressState.PostInstall, bytesRequired, bytesRequired, 1, 1));
 
         installedPackages[packageIndex] = installedPackages[packageIndex] with { InstalledVersion = targetVersion.Version };
         packageDetails[detailsIndex] = details with
@@ -119,26 +111,25 @@ internal class MockWinGetClient : IWinGetClient
                 : x).ToArray(),
             IsUpdateAvailable = details.AvailableVersions.Any(x => x.Kind == PackageVersionKind.DefaultInstall && x.Version != targetVersion.Version)
         };
-        progress?.Invoke(new InstallProgress(PackageInstallProgressState.Finished, bytesRequired, bytesRequired, 1, 1));
-        return new(InstallResultStatus.Ok, null, 0, false);
+        progress?.Invoke(new PackageInstallProgress(bytesRequired, bytesRequired, 1, 1));
+        return new(PackageInstallStatus.Ok, null, 0, false);
     }
 
-    public async Task<PackageUninstallResult> UninstallAsync(string id, Action<UninstallProgress>? progress, CancellationToken cancellation)
+    public async Task<PackageUninstallResult> UninstallAsync(string id, Action<PackageUninstallProgress>? progress, CancellationToken cancellation)
     {
         cancellation.ThrowIfCancellationRequested();
         var packageIndex = installedPackages.FindIndex(x => x.Id == id);
-        if (packageIndex < 0) return new(UninstallResultStatus.CatalogError, new InvalidOperationException($"Package not found: {id}"), 0, false);
+        if (packageIndex < 0) return new(PackageUninstallStatus.CatalogError, new InvalidOperationException($"Package not found: {id}"), 0, false);
 
-        progress?.Invoke(new UninstallProgress(PackageUninstallProgressState.Queued, 0));
+        progress?.Invoke(new PackageUninstallProgress(0));
         for (int step = 1; step <= 10; step++)
         {
             await Task.Delay(250, cancellation);
-            progress?.Invoke(new UninstallProgress(PackageUninstallProgressState.Uninstalling, step / 10.0));
+            progress?.Invoke(new PackageUninstallProgress(step / 10.0));
         }
-        progress?.Invoke(new UninstallProgress(PackageUninstallProgressState.PostUninstall, 1));
 
         installedPackages.RemoveAt(packageIndex);
-        progress?.Invoke(new UninstallProgress(PackageUninstallProgressState.Finished, 1));
-        return new(UninstallResultStatus.Ok, null, 0, false);
+        progress?.Invoke(new PackageUninstallProgress(1));
+        return new(PackageUninstallStatus.Ok, null, 0, false);
     }
 }

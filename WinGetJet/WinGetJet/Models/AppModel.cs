@@ -1,5 +1,5 @@
 ﻿using System.Waf.Foundation;
-using WindowsPackageManager;
+using WinGetPackageManager.Abstractions;
 
 namespace WinGetJet.Models;
 

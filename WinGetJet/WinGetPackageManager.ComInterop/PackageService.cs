@@ -1,41 +1,11 @@
 ﻿using Microsoft.Management.Deployment;
 using System.Runtime.InteropServices;
-using Windows.System;
+using WinGetPackageManager.Abstractions;
+using PackageAgreement = WinGetPackageManager.Abstractions.PackageAgreement;
 
-namespace WindowsPackageManager;
+namespace WinGetPackageManager.ComInterop;
 
-public record PackageInfo(string Id, string Name, IReadOnlyList<string> ProductCodes, string? InstalledVersion);
-
-public record PackageDetails(string Id, string RemoteId, IReadOnlyList<PackageVersionKey> AvailableVersions, bool IsUpdateAvailable,
-    PackageVersionDetails VersionDetails);
-
-public record PackageVersionDetails(PackageVersionKey Version, string? Source,
-    PackageTextLink Publisher, string? Author, string? Description, Uri? PackageUrl, Uri? PrivacyUrl, PackageTextLink License, Uri? IconUrl,
-    Uri? PublisherSupportUrl, string? Copyright, PackageTextLink ReleaseNotes,
-    IReadOnlyList<PackageTextLink> Documentations, IReadOnlyList<string> Tags, IReadOnlyList<PackageAgreement> Agreements,
-    PackageInstallRequirements InstallRequirements);
-
-public record PackageTextLink(string? Text, Uri? Url);
-
-public record PackageAgreement(string? Label, string? Text, Uri? Url);
-
-public enum PackageElevation { Unknown, Required, Prohibited, ElevatesSelf }
-
-public record PackageInstallRequirements(PackageInstallerType InstallerType, ProcessorArchitecture Architecture, PackageInstallerScope Scope, ElevationRequirement Elevation, bool IsInstallerAvailable)
-{
-    public bool IsElevationRequired => Elevation is ElevationRequirement.ElevationRequired or ElevationRequirement.ElevatesSelf
-        || (Elevation is ElevationRequirement.Unknown && Scope is PackageInstallerScope.System);
-}
-
-public enum PackageVersionKind { Installed, DefaultInstall, Available }
-public record PackageVersionKey(PackageVersionKind Kind, string? Version = null);
-
-public record PackageInstallResult(InstallResultStatus Status, Exception? Exception, uint ErrorCode, bool IsRebootRequired);
-
-public record PackageUninstallResult(UninstallResultStatus Status, Exception? Exception, uint ErrorCode, bool IsRebootRequired);
-
-
-public class PackageService
+public class PackageService : IPackageService
 {
     private readonly Lazy<Task<PackageManager>> packageManager = new(() => Task.Run(() => new PackageManager()));
     private Lazy<Task<PackageCatalog>> compositeCatalog;
@@ -45,10 +15,8 @@ public class PackageService
         compositeCatalog = new(GetCompositeCatalogAsync);
     }
 
-    /// <summary>Call after install/uninstall so cached catalog data is rebuilt.</summary>
     public void InvalidateCache() => compositeCatalog = new(GetCompositeCatalogAsync);
 
-    /// <summary>Fast: local installed catalog only, no remote correlation.</summary>
     public async Task<IReadOnlyList<PackageInfo>> GetInstalledPackagesAsync(CancellationToken cancellation = default)
     {
         var manager = await packageManager.Value.ConfigureAwait(false);
@@ -71,7 +39,6 @@ public class PackageService
         return results;
     }
 
-    /// <summary>Slow: correlates a single package with remote sources and fills details.</summary>
     public async Task<PackageDetails?> LoadDetailsAsync(string id, PackageVersionKey? version = null, CancellationToken cancellation = default)
     {
         var package = await FindPackageAsync(id, cancellation).ConfigureAwait(false);
@@ -103,15 +70,10 @@ public class PackageService
         try { installer = packageVersion?.GetApplicableInstaller(new InstallOptions()); }
         catch (COMException) { }
 
-        var installerType = installer?.InstallerType ?? PackageInstallerType.Unknown;
-        if (installerType is PackageInstallerType.Zip) installerType = installer!.NestedInstallerType;
-        var installRequirements = new PackageInstallRequirements(
-            InstallerType: installerType,
-            Architecture: installer?.Architecture ?? ProcessorArchitecture.Unknown,
-            Scope: installer?.Scope ?? PackageInstallerScope.Unknown,
-            Elevation: installer?.ElevationRequirement ?? ElevationRequirement.Unknown,
-            IsInstallerAvailable: installer is not null);
-
+        
+        var isElevationRequired = installer?.ElevationRequirement is ElevationRequirement.ElevationRequired or ElevationRequirement.ElevatesSelf
+            || (installer?.ElevationRequirement is ElevationRequirement.Unknown && installer?.Scope is PackageInstallerScope.System);
+        var installRequirements = new PackageInstallRequirements(isElevationRequired, IsInstallerAvailable: installer is not null);
         var iconUrl = metadata?.Icons.ToArray().FirstOrDefault(x => !string.IsNullOrEmpty(x.Url))?.Url;
 
         return new PackageDetails(id, package.Id,
@@ -135,8 +97,7 @@ public class PackageService
                 InstallRequirements: installRequirements));
     }
 
-    /// <summary>Upgrades the package to the specified version.</summary>
-    public async Task<PackageInstallResult> UpgradeAsync(string id, PackageVersionKey version, bool acceptPackageAgreements = false, Action<InstallProgress>? progress = null, CancellationToken cancellation = default)
+    public async Task<PackageInstallResult> UpgradeAsync(string id, PackageVersionKey version, bool acceptPackageAgreements = false, Action<PackageInstallProgress>? progress = null, CancellationToken cancellation = default)
     {
         var manager = await packageManager.Value.ConfigureAwait(false);
         var package = await FindPackageAsync(id, cancellation).ConfigureAwait(false) ?? throw new InvalidOperationException($"Package not found: {id}");
@@ -148,13 +109,12 @@ public class PackageService
         if (version.Version is not null)
             options.PackageVersionId = package.AvailableVersions.ToArray().First(x => x.Version == version.Version);
         var operation = manager.UpgradePackageAsync(package, options);
-        if (progress is not null) operation.Progress = (_, p) => progress(p);
+        if (progress is not null) operation.Progress = (_, p) => progress(p.ToAbstraction());
         var result = await operation.AsTask(cancellation).ConfigureAwait(false);
-        return new PackageInstallResult(result.Status, result.ExtendedErrorCode, result.InstallerErrorCode, result.RebootRequired);
+        return new PackageInstallResult(result.Status.ToAbstraction(), result.ExtendedErrorCode, result.InstallerErrorCode, result.RebootRequired);
     }
 
-    /// <summary>Uninstalls the package.</summary>
-    public async Task<PackageUninstallResult> UninstallAsync(string id, Action<UninstallProgress>? progress = null, CancellationToken cancellation = default)
+    public async Task<PackageUninstallResult> UninstallAsync(string id, Action<PackageUninstallProgress>? progress = null, CancellationToken cancellation = default)
     {
         var manager = await packageManager.Value.ConfigureAwait(false);
         var package = await FindPackageAsync(id, cancellation).ConfigureAwait(false) ?? throw new InvalidOperationException($"Package not found: {id}");
@@ -163,9 +123,9 @@ public class PackageService
             PackageUninstallMode = PackageUninstallMode.Silent,
         };
         var operation = manager.UninstallPackageAsync(package, options);
-        if (progress is not null) operation.Progress = (_, p) => progress(p);
+        if (progress is not null) operation.Progress = (_, p) => progress(p.ToAbstraction());
         var result = await operation.AsTask(cancellation).ConfigureAwait(false);
-        return new PackageUninstallResult(result.Status, result.ExtendedErrorCode, result.UninstallerErrorCode, result.RebootRequired);
+        return new PackageUninstallResult(result.Status.ToAbstraction(), result.ExtendedErrorCode, result.UninstallerErrorCode, result.RebootRequired);
     }
 
     private static Uri? ToUri(string? url) => Uri.TryCreate(url, UriKind.Absolute, out var uri) ? uri : null;

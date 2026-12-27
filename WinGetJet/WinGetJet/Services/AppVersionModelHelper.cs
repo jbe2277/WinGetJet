@@ -1,4 +1,4 @@
-﻿using WindowsPackageManager;
+﻿using WinGetPackageManager.Abstractions;
 using WinGetJet.Models;
 
 namespace WinGetJet.Services;
