@@ -70,11 +70,7 @@ public class PackageService : IPackageService
         try { installer = packageVersion?.GetApplicableInstaller(new InstallOptions()); }
         catch (COMException) { }
 
-        var installerType = installer?.InstallerType ?? PackageInstallerType.Unknown;
-        if (installerType is PackageInstallerType.Zip) installerType = installer!.NestedInstallerType;
         var installRequirements = new PackageInstallRequirements(
-            InstallerType: installerType.ToAbstraction(),
-            Architecture: installer?.Architecture.ToAbstraction() ?? InstallerArchitecture.Unknown,
             Scope: installer?.Scope.ToAbstraction() ?? InstallerScope.Unknown,
             Elevation: installer?.ElevationRequirement.ToAbstraction() ?? PackageElevation.Unknown,
             IsInstallerAvailable: installer is not null);

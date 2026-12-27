@@ -58,8 +58,6 @@ internal class MockWinGetClient : IWinGetClient
                 Tags: ["git", "vcs"],
                 Agreements: [],
                 InstallRequirements: new(
-                    InstallerType: InstallerType.Inno,
-                    Architecture: InstallerArchitecture.X64,
                     Scope: InstallerScope.System,
                     Elevation: PackageElevation.ElevatesSelf,
                     IsInstallerAvailable: true)
@@ -95,19 +93,18 @@ internal class MockWinGetClient : IWinGetClient
             return new(PackageInstallStatus.PackageAgreementsNotAccepted, null, 0, false);
 
         const ulong bytesRequired = 60_000_000;
-        progress?.Invoke(new PackageInstallProgress(PackageInstallState.Queued, 0, bytesRequired, 0, 0));
+        progress?.Invoke(new PackageInstallProgress(0, bytesRequired, 0, 0));
         for (int step = 1; step <= 10; step++)
         {
             await Task.Delay(250, cancellation);
             var downloadProgress = step / 10.0;
-            progress?.Invoke(new PackageInstallProgress(PackageInstallState.Downloading, (ulong)(bytesRequired * downloadProgress), bytesRequired, downloadProgress, 0));
+            progress?.Invoke(new PackageInstallProgress((ulong)(bytesRequired * downloadProgress), bytesRequired, downloadProgress, 0));
         }
         for (int step = 1; step <= 10; step++)
         {
             await Task.Delay(250, cancellation);
-            progress?.Invoke(new PackageInstallProgress(PackageInstallState.Installing, bytesRequired, bytesRequired, 1, step / 10.0));
+            progress?.Invoke(new PackageInstallProgress(bytesRequired, bytesRequired, 1, step / 10.0));
         }
-        progress?.Invoke(new PackageInstallProgress(PackageInstallState.PostInstall, bytesRequired, bytesRequired, 1, 1));
 
         installedPackages[packageIndex] = installedPackages[packageIndex] with { InstalledVersion = targetVersion.Version };
         packageDetails[detailsIndex] = details with
@@ -117,7 +114,7 @@ internal class MockWinGetClient : IWinGetClient
                 : x).ToArray(),
             IsUpdateAvailable = details.AvailableVersions.Any(x => x.Kind == PackageVersionKind.DefaultInstall && x.Version != targetVersion.Version)
         };
-        progress?.Invoke(new PackageInstallProgress(PackageInstallState.Finished, bytesRequired, bytesRequired, 1, 1));
+        progress?.Invoke(new PackageInstallProgress(bytesRequired, bytesRequired, 1, 1));
         return new(PackageInstallStatus.Ok, null, 0, false);
     }
 
@@ -127,16 +124,15 @@ internal class MockWinGetClient : IWinGetClient
         var packageIndex = installedPackages.FindIndex(x => x.Id == id);
         if (packageIndex < 0) return new(PackageUninstallStatus.CatalogError, new InvalidOperationException($"Package not found: {id}"), 0, false);
 
-        progress?.Invoke(new PackageUninstallProgress(PackageUninstallState.Queued, 0));
+        progress?.Invoke(new PackageUninstallProgress(0));
         for (int step = 1; step <= 10; step++)
         {
             await Task.Delay(250, cancellation);
-            progress?.Invoke(new PackageUninstallProgress(PackageUninstallState.Uninstalling, step / 10.0));
+            progress?.Invoke(new PackageUninstallProgress(step / 10.0));
         }
-        progress?.Invoke(new PackageUninstallProgress(PackageUninstallState.PostUninstall, 1));
 
         installedPackages.RemoveAt(packageIndex);
-        progress?.Invoke(new PackageUninstallProgress(PackageUninstallState.Finished, 1));
+        progress?.Invoke(new PackageUninstallProgress(1));
         return new(PackageUninstallStatus.Ok, null, 0, false);
     }
 }

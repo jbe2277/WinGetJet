@@ -15,15 +15,11 @@ public record PackageTextLink(string? Text, Uri? Url);
 
 public record PackageAgreement(string? Label, string? Text, Uri? Url);
 
-public enum InstallerType { Unknown, Inno, Wix, Msi, Nullsoft, Zip, Msix, Exe, Burn, MSStore, Portable, Font }
-
-public enum InstallerArchitecture { Unknown, X86, X64, Arm, Arm64, X86OnArm64, Neutral }
-
 public enum InstallerScope { Unknown, User, System }
 
 public enum PackageElevation { Unknown, Required, Prohibited, ElevatesSelf }
 
-public record PackageInstallRequirements(InstallerType InstallerType, InstallerArchitecture Architecture, InstallerScope Scope, PackageElevation Elevation, bool IsInstallerAvailable)
+public record PackageInstallRequirements(InstallerScope Scope, PackageElevation Elevation, bool IsInstallerAvailable)
 {
     public bool IsElevationRequired => Elevation is PackageElevation.Required or PackageElevation.ElevatesSelf
         || (Elevation is PackageElevation.Unknown && Scope is InstallerScope.System);
@@ -37,14 +33,10 @@ public enum PackageInstallStatus { Ok, BlockedByPolicy, CatalogError, InternalEr
 
 public record PackageInstallResult(PackageInstallStatus Status, Exception? Exception, uint ErrorCode, bool IsRebootRequired);
 
-public enum PackageInstallState { Queued, Downloading, Installing, PostInstall, Finished }
-
-public record PackageInstallProgress(PackageInstallState State, ulong BytesDownloaded, ulong BytesRequired, double DownloadProgress, double InstallationProgress);
+public record PackageInstallProgress(ulong BytesDownloaded, ulong BytesRequired, double DownloadProgress, double InstallationProgress);
 
 public enum PackageUninstallStatus { Ok, BlockedByPolicy, CatalogError, InternalError, InvalidOptions, UninstallError, ManifestError }
 
 public record PackageUninstallResult(PackageUninstallStatus Status, Exception? Exception, uint ErrorCode, bool IsRebootRequired);
 
-public enum PackageUninstallState { Queued, Uninstalling, PostUninstall, Finished }
-
-public record PackageUninstallProgress(PackageUninstallState State, double UninstallationProgress);
+public record PackageUninstallProgress(double UninstallationProgress);

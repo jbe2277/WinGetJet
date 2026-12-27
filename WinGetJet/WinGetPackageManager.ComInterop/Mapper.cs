@@ -1,38 +1,10 @@
 using Microsoft.Management.Deployment;
-using Windows.System;
 using WinGetPackageManager.Abstractions;
 
 namespace WinGetPackageManager.ComInterop;
 
 internal static class Mapper
 {
-    public static InstallerType ToAbstraction(this PackageInstallerType x) => x switch
-    {
-        PackageInstallerType.Inno => InstallerType.Inno,
-        PackageInstallerType.Wix => InstallerType.Wix,
-        PackageInstallerType.Msi => InstallerType.Msi,
-        PackageInstallerType.Nullsoft => InstallerType.Nullsoft,
-        PackageInstallerType.Zip => InstallerType.Zip,
-        PackageInstallerType.Msix => InstallerType.Msix,
-        PackageInstallerType.Exe => InstallerType.Exe,
-        PackageInstallerType.Burn => InstallerType.Burn,
-        PackageInstallerType.MSStore => InstallerType.MSStore,
-        PackageInstallerType.Portable => InstallerType.Portable,
-        PackageInstallerType.Font => InstallerType.Font,
-        _ => InstallerType.Unknown
-    };
-
-    public static InstallerArchitecture ToAbstraction(this ProcessorArchitecture x) => x switch
-    {
-        ProcessorArchitecture.X86 => InstallerArchitecture.X86,
-        ProcessorArchitecture.X64 => InstallerArchitecture.X64,
-        ProcessorArchitecture.Arm => InstallerArchitecture.Arm,
-        ProcessorArchitecture.Arm64 => InstallerArchitecture.Arm64,
-        ProcessorArchitecture.X86OnArm64 => InstallerArchitecture.X86OnArm64,
-        ProcessorArchitecture.Neutral => InstallerArchitecture.Neutral,
-        _ => InstallerArchitecture.Unknown
-    };
-
     public static InstallerScope ToAbstraction(this PackageInstallerScope x) => x switch
     {
         PackageInstallerScope.User => InstallerScope.User,
@@ -76,27 +48,8 @@ internal static class Mapper
         _ => throw new NotSupportedException($"Unsupported UninstallResultStatus: {x}")
     };
 
-    public static PackageInstallState ToAbstraction(this PackageInstallProgressState x) => x switch
-    {
-        PackageInstallProgressState.Queued => PackageInstallState.Queued,
-        PackageInstallProgressState.Downloading => PackageInstallState.Downloading,
-        PackageInstallProgressState.Installing => PackageInstallState.Installing,
-        PackageInstallProgressState.PostInstall => PackageInstallState.PostInstall,
-        PackageInstallProgressState.Finished => PackageInstallState.Finished,
-        _ => throw new NotSupportedException($"Unsupported PackageInstallProgressState: {x}")
-    };
-
-    public static PackageUninstallState ToAbstraction(this PackageUninstallProgressState x) => x switch
-    {
-        PackageUninstallProgressState.Queued => PackageUninstallState.Queued,
-        PackageUninstallProgressState.Uninstalling => PackageUninstallState.Uninstalling,
-        PackageUninstallProgressState.PostUninstall => PackageUninstallState.PostUninstall,
-        PackageUninstallProgressState.Finished => PackageUninstallState.Finished,
-        _ => throw new NotSupportedException($"Unsupported PackageUninstallProgressState: {x}")
-    };
-
     public static PackageInstallProgress ToAbstraction(this InstallProgress x) =>
-        new(x.State.ToAbstraction(), x.BytesDownloaded, x.BytesRequired, x.DownloadProgress, x.InstallationProgress);
+        new(x.BytesDownloaded, x.BytesRequired, x.DownloadProgress, x.InstallationProgress);
 
-    public static PackageUninstallProgress ToAbstraction(this UninstallProgress x) => new(x.State.ToAbstraction(), x.UninstallationProgress);
+    public static PackageUninstallProgress ToAbstraction(this UninstallProgress x) => new(x.UninstallationProgress);
 }

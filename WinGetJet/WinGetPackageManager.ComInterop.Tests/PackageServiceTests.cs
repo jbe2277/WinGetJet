@@ -35,11 +35,10 @@ public class PackageServiceTests
         Assert.Equal(new Uri("https://github.com/git-for-windows/git/wiki"), documentation.Url);
         Assert.Contains("git", details.Tags);
         Assert.Contains("vcs", details.Tags);
-        Assert.Equal(InstallerType.Inno, details.InstallRequirements.InstallerType);
     }
     
     [Fact]
-    public async Task LaodAllDetailsTest()
+    public async Task LoadAllDetailsTest()
     {
         var service = new PackageService();
         var packages = await service.GetInstalledPackagesAsync(Cancellation);
