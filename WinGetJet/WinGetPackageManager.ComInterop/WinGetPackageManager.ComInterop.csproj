@@ -12,4 +12,8 @@
     <PackageReference Include="Microsoft.WindowsPackageManager.ComInterop" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\WinGetPackageManager.Abstractions\WinGetPackageManager.Abstractions.csproj" />
+  </ItemGroup>
+
 </Project>

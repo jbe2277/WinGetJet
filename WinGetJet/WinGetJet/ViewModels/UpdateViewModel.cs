@@ -1,7 +1,6 @@
-using Microsoft.Management.Deployment;
 using System.ComponentModel;
 using System.Waf.Applications;
-using WinGetPackageManager.ComInterop;
+using WinGetPackageManager.Abstractions;
 using WinGetJet.Models;
 
 namespace WinGetJet.ViewModels;

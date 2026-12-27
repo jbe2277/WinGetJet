@@ -1,4 +1,4 @@
-﻿using Microsoft.Management.Deployment;
+﻿using WinGetPackageManager.Abstractions;
 
 namespace WinGetPackageManager.ComInterop.Tests;
 
@@ -35,7 +35,7 @@ public class PackageServiceTests
         Assert.Equal(new Uri("https://github.com/git-for-windows/git/wiki"), documentation.Url);
         Assert.Contains("git", details.Tags);
         Assert.Contains("vcs", details.Tags);
-        Assert.Equal(PackageInstallerType.Inno, details.InstallRequirements.InstallerType);
+        Assert.Equal(InstallerType.Inno, details.InstallRequirements.InstallerType);
     }
     
     [Fact]
