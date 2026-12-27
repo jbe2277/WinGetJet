@@ -57,10 +57,7 @@ internal class MockWinGetClient : IWinGetClient
                 Documentations: [new("Wiki", new Uri("https://github.com/git-for-windows/git/wiki"))],
                 Tags: ["git", "vcs"],
                 Agreements: [],
-                InstallRequirements: new(
-                    Scope: InstallerScope.System,
-                    Elevation: PackageElevation.ElevatesSelf,
-                    IsInstallerAvailable: true)
+                InstallRequirements: new(true, true)
             )
         )
     ];

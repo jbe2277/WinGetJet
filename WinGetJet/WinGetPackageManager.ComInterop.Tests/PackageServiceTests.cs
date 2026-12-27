@@ -1,6 +1,4 @@
-﻿using WinGetPackageManager.Abstractions;
-
-namespace WinGetPackageManager.ComInterop.Tests;
+﻿namespace WinGetPackageManager.ComInterop.Tests;
 
 public class PackageServiceTests
 {

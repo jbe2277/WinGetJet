@@ -5,21 +5,6 @@ namespace WinGetPackageManager.ComInterop;
 
 internal static class Mapper
 {
-    public static InstallerScope ToAbstraction(this PackageInstallerScope x) => x switch
-    {
-        PackageInstallerScope.User => InstallerScope.User,
-        PackageInstallerScope.System => InstallerScope.System,
-        _ => InstallerScope.Unknown
-    };
-
-    public static PackageElevation ToAbstraction(this ElevationRequirement x) => x switch
-    {
-        ElevationRequirement.ElevationRequired => PackageElevation.Required,
-        ElevationRequirement.ElevationProhibited => PackageElevation.Prohibited,
-        ElevationRequirement.ElevatesSelf => PackageElevation.ElevatesSelf,
-        _ => PackageElevation.Unknown
-    };
-
     public static PackageInstallStatus ToAbstraction(this InstallResultStatus x) => x switch
     {
         InstallResultStatus.Ok => PackageInstallStatus.Ok,

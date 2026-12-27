@@ -70,11 +70,10 @@ public class PackageService : IPackageService
         try { installer = packageVersion?.GetApplicableInstaller(new InstallOptions()); }
         catch (COMException) { }
 
-        var installRequirements = new PackageInstallRequirements(
-            Scope: installer?.Scope.ToAbstraction() ?? InstallerScope.Unknown,
-            Elevation: installer?.ElevationRequirement.ToAbstraction() ?? PackageElevation.Unknown,
-            IsInstallerAvailable: installer is not null);
-
+        
+        var isElevationRequired = installer?.ElevationRequirement is ElevationRequirement.ElevationRequired or ElevationRequirement.ElevatesSelf
+            || (installer?.ElevationRequirement is ElevationRequirement.Unknown && installer?.Scope is PackageInstallerScope.System);
+        var installRequirements = new PackageInstallRequirements(isElevationRequired, IsInstallerAvailable: installer is not null);
         var iconUrl = metadata?.Icons.ToArray().FirstOrDefault(x => !string.IsNullOrEmpty(x.Url))?.Url;
 
         return new PackageDetails(id, package.Id,

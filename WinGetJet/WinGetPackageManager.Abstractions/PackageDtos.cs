@@ -15,15 +15,7 @@ public record PackageTextLink(string? Text, Uri? Url);
 
 public record PackageAgreement(string? Label, string? Text, Uri? Url);
 
-public enum InstallerScope { Unknown, User, System }
-
-public enum PackageElevation { Unknown, Required, Prohibited, ElevatesSelf }
-
-public record PackageInstallRequirements(InstallerScope Scope, PackageElevation Elevation, bool IsInstallerAvailable)
-{
-    public bool IsElevationRequired => Elevation is PackageElevation.Required or PackageElevation.ElevatesSelf
-        || (Elevation is PackageElevation.Unknown && Scope is InstallerScope.System);
-}
+public record PackageInstallRequirements(bool IsElevationRequired, bool IsInstallerAvailable);
 
 public enum PackageVersionKind { Installed, DefaultInstall, Available }
 
