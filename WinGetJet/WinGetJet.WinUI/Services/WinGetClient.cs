@@ -1,7 +1,7 @@
 ﻿using WinGetPackageManager.Abstractions;
 using WinGetJet.Applications.Services;
 
-namespace WinGetJet.Services;
+namespace WinGetJet.WinUI.Services;
 
 internal class WinGetClient(IPackageService packageService) : IWinGetClient
 {

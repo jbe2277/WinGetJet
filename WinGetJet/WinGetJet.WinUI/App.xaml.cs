@@ -13,10 +13,10 @@ using WinGetPackageManager.ComInterop;
 using WinGetJet.Applications.Models;
 using WinGetJet.Applications.Services;
 using WinGetJet.Applications.ViewModels;
-using WinGetJet.Services;
+using WinGetJet.WinUI.Services;
 using WinGetJet.Presentation.Views;
 
-namespace WinGetJet;
+namespace WinGetJet.WinUI;
 
 public partial class App : Application
 {

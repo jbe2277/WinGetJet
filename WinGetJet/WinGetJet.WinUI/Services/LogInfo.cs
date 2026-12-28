@@ -1,6 +1,6 @@
 ﻿using System.Waf.Applications;
 
-namespace WinGetJet.Services;
+namespace WinGetJet.WinUI.Services;
 
 /// <summary>Provides information about the log environment.</summary>
 public static class LogInfo
