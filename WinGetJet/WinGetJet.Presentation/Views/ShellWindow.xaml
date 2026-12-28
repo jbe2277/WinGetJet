@@ -66,6 +66,6 @@
             </Frame.RenderTransform>
         </Frame>
 
-        <v:LoadingView x:Name="LoadingView" Grid.Row="1" Grid.RowSpan="2" AutomationProperties.AutomationId="LoadingView" />
+        <c:LoadingControl x:Name="LoadingControl" Grid.Row="1" Grid.RowSpan="2" AutomationProperties.AutomationId="LoadingControl" />
     </Grid>
 </Window>

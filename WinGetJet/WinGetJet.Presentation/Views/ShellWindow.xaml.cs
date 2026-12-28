@@ -58,8 +58,8 @@ public sealed partial class ShellWindow : Window, IShellView
         RootFrame.IsEnabled = true;
         if (uiSettings.AnimationsEnabled) ContentRevealStoryboard.Begin();
         else RootFrame.Opacity = 1;
-        await LoadingView.HideAsync();
-        RootGrid.Children.Remove(LoadingView);
+        await LoadingControl.HideAsync();
+        RootGrid.Children.Remove(LoadingControl);
     }
 
     private void UpdateFilter()
