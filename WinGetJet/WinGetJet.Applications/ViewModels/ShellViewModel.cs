@@ -29,7 +29,7 @@ public class ShellViewModel : ViewModelCore<IShellView>, INotificationService
 
     public IReadOnlyObservableList<Notification> Notifications => notifications;
 
-    public Notification? SelectedNotification { get; set => SetProperty(ref field, value); }
+    public Notification? SelectedNotification { get; private set => SetProperty(ref field, value); }
 
     public ICommand NotificationCloseCommand => notificationCloseCommand;
 
