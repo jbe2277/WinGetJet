@@ -25,7 +25,7 @@ jobs:
       env:
         MSStoreLocalCert64: ${{ secrets.MS_STORE_LOCAL_CERT64 }}
       run: |
-        [IO.File]::WriteAllBytes((Join-Path $pwd "WinGetJet.WinUI/WinGetJet.WinUI" "MSStoreLocalCert.p12"), [Convert]::FromBase64String($env:MSStoreLocalCert64))
+        [IO.File]::WriteAllBytes((Join-Path $pwd "WinGetJet/WinGetJet.WinUI" "MSStoreLocalCert.p12"), [Convert]::FromBase64String($env:MSStoreLocalCert64))
 
     - name: 🧪 Unit Tests
       run: |
