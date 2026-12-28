@@ -4,7 +4,7 @@ using System.Waf.Applications;
 using Windows.UI;
 using Windows.UI.ViewManagement;
 
-namespace WinGetJet.Views;
+namespace WinGetJet.Presentation.Views;
 
 public sealed partial class LoadingView : UserControl
 {

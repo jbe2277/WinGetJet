@@ -3,7 +3,7 @@ using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 
-namespace WinGetJet.Views;
+namespace WinGetJet.Presentation.Views;
 
 public sealed partial class AppIcon : UserControl
 {

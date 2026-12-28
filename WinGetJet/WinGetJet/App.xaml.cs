@@ -14,7 +14,7 @@ using WinGetJet.Applications.Models;
 using WinGetJet.Applications.Services;
 using WinGetJet.Applications.ViewModels;
 using WinGetJet.Services;
-using WinGetJet.Views;
+using WinGetJet.Presentation.Views;
 
 namespace WinGetJet;
 
@@ -23,6 +23,8 @@ public partial class App : Application
     private static readonly (string loggerNamePattern, LogLevel minLevel)[] logSettings =
     [
         ("WGJ", LogLevel.Info),
+        ("WGJ.P", LogLevel.Info),
+        ("WGJ.A", LogLevel.Info),
     ];
 
     private readonly TaskScheduler uiTaskScheduler = TaskScheduler.FromCurrentSynchronizationContext();
