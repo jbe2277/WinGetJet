@@ -9,6 +9,13 @@
     <File Path="Directory.Packages.props" />
     <File Path="global.json" />
   </Folder>
+  <Project Path="WinGetJet.Applications.Tests/WinGetJet.Applications.Tests.csproj" Id="4005de6b-1f63-41ee-ba95-79afb8fcdaa0" />
+  <Project Path="WinGetJet.Applications/WinGetJet.Applications.csproj" Id="8bc405c3-632e-40e5-ab02-88cfea23ec1f" />
+  <Project Path="WinGetJet/WinGetJet.csproj">
+    <Platform Solution="*|ARM64" Project="ARM64" />
+    <Platform Solution="*|x64" Project="x64" />
+    <Deploy />
+  </Project>
   <Project Path="WinGetPackageManager.Abstractions/WinGetPackageManager.Abstractions.csproj" />
   <Project Path="WinGetPackageManager.ComInterop.Tests/WinGetPackageManager.ComInterop.Tests.csproj">
     <Platform Solution="*|ARM64" Project="ARM64" />
@@ -17,11 +24,5 @@
   <Project Path="WinGetPackageManager.ComInterop/WinGetPackageManager.ComInterop.csproj">
     <Platform Solution="*|ARM64" Project="ARM64" />
     <Platform Solution="*|x64" Project="x64" />
-  </Project>
-  <Project Path="WinGetJet.Applications/WinGetJet.Applications.csproj" Id="8bc405c3-632e-40e5-ab02-88cfea23ec1f" />
-  <Project Path="WinGetJet/WinGetJet.csproj">
-    <Platform Solution="*|ARM64" Project="ARM64" />
-    <Platform Solution="*|x64" Project="x64" />
-    <Deploy />
   </Project>
 </Solution>
