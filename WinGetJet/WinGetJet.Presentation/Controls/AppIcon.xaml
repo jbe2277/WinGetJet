@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <UserControl
-    x:Class="WinGetJet.Presentation.Views.AppIcon"
+    x:Class="WinGetJet.Presentation.Controls.AppIcon"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:v="using:WinGetJet.Presentation.Views"
+    xmlns:c="using:WinGetJet.Presentation.Controls"
     Width="24" Height="24">
 
     <Grid SizeChanged="RootGridSizeChanged">
@@ -16,7 +16,7 @@
         <Image Source="{x:Bind Icon, Mode=OneWay}" />
         <Viewbox x:Name="UpdateBadge" Width="12" Height="12" HorizontalAlignment="Right" VerticalAlignment="Bottom"
                  ToolTipService.ToolTip="Update available"
-                 Visibility="{x:Bind v:ViewConvert.BoolToVisibility(IsUpdateAvailable), Mode=OneWay}"
+                 Visibility="{x:Bind c:ViewConvert.BoolToVisibility(IsUpdateAvailable), Mode=OneWay}"
                  AutomationProperties.Name="UpdateBadge" AutomationProperties.AutomationId="UpdateBadge">
             <Canvas Width="12" Height="12">
                 <Ellipse Width="12" Height="12" Fill="{ThemeResource AccentFillColorDefaultBrush}" 

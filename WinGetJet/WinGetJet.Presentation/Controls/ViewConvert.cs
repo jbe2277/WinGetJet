@@ -1,7 +1,7 @@
 ﻿using Microsoft.UI.Xaml;
 using System.Globalization;
 
-namespace WinGetJet.Presentation.Views;
+namespace WinGetJet.Presentation.Controls;
 
 public static class ViewConvert
 {

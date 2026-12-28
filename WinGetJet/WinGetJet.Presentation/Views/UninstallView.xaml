@@ -4,10 +4,11 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:c="using:WinGetJet.Presentation.Controls"
     xmlns:v="using:WinGetJet.Presentation.Views"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d" Style="{StaticResource DefaultContentDialogStyle}"
-    Title="{x:Bind v:ViewConvert.Format('Uninstall {0}', ViewModel.App.Name), Mode=OneWay}"
+    Title="{x:Bind c:ViewConvert.Format('Uninstall {0}', ViewModel.App.Name), Mode=OneWay}"
     PrimaryButtonText="Uninstall" CloseButtonText="Cancel" DefaultButton="Close"
     AutomationProperties.Name="UninstallView" AutomationProperties.AutomationId="UninstallView">
 
