@@ -81,7 +81,7 @@ public class ShellViewModelTests
     {
         var n1 = CreateNotification(1);
         var n2 = CreateNotification(2);
-        var n3 = CreateNotification(3);
+        var n3 = CreateNotification(2);  // Use same title and message to test that selection is based on reference equality, not value equality.
         viewModel.AddNotification(n1);
         viewModel.AddNotification(n2);
         viewModel.AddNotification(n3);

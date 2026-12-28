@@ -2,7 +2,12 @@
 
 public enum NotificationSeverity { Info, Success, Warning, Error }
 
-public record Notification(string Title, string Message, NotificationSeverity Severity);
+public class Notification(string title, string message, NotificationSeverity severity)
+{
+    public string Title { get; } = title;
+    public string Message { get; } = message;
+    public NotificationSeverity Severity { get; } = severity;
+}
 
 internal interface INotificationService
 {
