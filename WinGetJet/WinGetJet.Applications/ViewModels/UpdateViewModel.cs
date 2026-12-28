@@ -1,9 +1,9 @@
 using System.ComponentModel;
 using System.Waf.Applications;
 using WinGetPackageManager.Abstractions;
-using WinGetJet.Models;
+using WinGetJet.Applications.Models;
 
-namespace WinGetJet.ViewModels;
+namespace WinGetJet.Applications.ViewModels;
 
 public interface IUpdateView : IView
 {

@@ -10,9 +10,10 @@ using System.Waf.Applications;
 using System.Waf.Foundation;
 using WinGetPackageManager.Abstractions;
 using WinGetPackageManager.ComInterop;
-using WinGetJet.Models;
+using WinGetJet.Applications.Models;
+using WinGetJet.Applications.Services;
+using WinGetJet.Applications.ViewModels;
 using WinGetJet.Services;
-using WinGetJet.ViewModels;
 using WinGetJet.Views;
 
 namespace WinGetJet;

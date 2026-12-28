@@ -1,4 +1,4 @@
-namespace WinGetJet.ViewModels;
+namespace WinGetJet.Applications.ViewModels;
 
 public interface IFilterable
 {

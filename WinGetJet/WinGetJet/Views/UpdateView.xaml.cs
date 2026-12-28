@@ -1,6 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using WinGetJet.ViewModels;
+using WinGetJet.Applications.ViewModels;
 
 namespace WinGetJet.Views;
 

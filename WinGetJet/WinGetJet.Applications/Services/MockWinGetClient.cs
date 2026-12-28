@@ -1,6 +1,6 @@
 ﻿using WinGetPackageManager.Abstractions;
 
-namespace WinGetJet.Services;
+namespace WinGetJet.Applications.Services;
 
 public class MockWinGetClient : IWinGetClient
 {

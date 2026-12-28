@@ -1,8 +1,8 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using WinGetPackageManager.Abstractions;
-using WinGetJet.Models;
-using WinGetJet.ViewModels;
+using WinGetJet.Applications.Models;
+using WinGetJet.Applications.ViewModels;
 
 namespace WinGetJet.Views;
 

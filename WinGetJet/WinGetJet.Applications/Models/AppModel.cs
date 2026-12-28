@@ -1,7 +1,7 @@
 ﻿using System.Waf.Foundation;
 using WinGetPackageManager.Abstractions;
 
-namespace WinGetJet.Models;
+namespace WinGetJet.Applications.Models;
 
 public class AppModel(string id, string name, IReadOnlyList<string> productCodes, string? installedVersion) : Model
 {

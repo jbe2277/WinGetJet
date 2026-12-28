@@ -2,9 +2,9 @@
 using System.Waf.Applications;
 using System.Waf.Foundation;
 using System.Windows.Input;
-using WinGetJet.Services;
+using WinGetJet.Applications.Services;
 
-namespace WinGetJet.ViewModels;
+namespace WinGetJet.Applications.ViewModels;
 
 public interface IShellView : IView 
 {
