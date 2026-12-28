@@ -58,7 +58,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\WinGetPackageManager.ComInterop\WinGetPackageManager.ComInterop.csproj" />
-    <ProjectReference Include="..\WinGetJet.Applications\WinGetJet.Applications.csproj" />
+    <ProjectReference Include="..\WinGetJet.Presentation\WinGetJet.Presentation.csproj" />
   </ItemGroup>
 
   <!--
