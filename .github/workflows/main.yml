@@ -34,12 +34,12 @@ jobs:
 
     - name: 📦 Create MSIX x64
       run: |
-        cd WinGetJet/WinGetJet
+        cd WinGetJet/WinGetJet.WinUI
         dotnet publish -c Release -p:Platform=x64 -p:GenerateAppxPackageOnBuild=true -p:AppxPackageSigningEnabled=true -p:PackageCertificateKeyFile=MSStoreLocalCert.p12 -p:AppxPackageDir=AppPackages/x64/
 
     - name: 📦 Create MSIX arm64
       run: |
-        cd WinGetJet/WinGetJet
+        cd WinGetJet/WinGetJet.WinUI
         dotnet publish -c Release -p:Platform=ARM64 -p:GenerateAppxPackageOnBuild=true -p:AppxPackageSigningEnabled=true -p:PackageCertificateKeyFile=MSStoreLocalCert.p12 -p:AppxPackageDir=AppPackages/arm64/
 
     - name: 📦 Upload MSIX
