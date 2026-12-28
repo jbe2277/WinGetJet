@@ -1,4 +1,4 @@
-﻿namespace WinGetJet.Services;
+﻿namespace WinGetJet.Applications.Services;
 
 public enum NotificationSeverity { Info, Success, Warning, Error }
 

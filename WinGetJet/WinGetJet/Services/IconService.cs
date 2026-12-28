@@ -5,7 +5,7 @@ using Windows.Foundation;
 using Windows.Management.Deployment;
 using Windows.Storage;
 using Windows.Storage.FileProperties;
-using WinGetJet.Models;
+using WinGetJet.Applications.Models;
 
 namespace WinGetJet.Services;
 

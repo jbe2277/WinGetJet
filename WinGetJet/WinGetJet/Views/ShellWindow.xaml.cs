@@ -5,8 +5,8 @@ using System.Waf.Applications;
 using System.Waf.Foundation;
 using Windows.Graphics;
 using Windows.UI.ViewManagement;
-using WinGetJet.Services;
-using WinGetJet.ViewModels;
+using WinGetJet.Applications.Services;
+using WinGetJet.Applications.ViewModels;
 
 namespace WinGetJet.Views;
 

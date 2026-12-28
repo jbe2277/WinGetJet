@@ -1,7 +1,7 @@
 using System.Waf.Applications;
-using WinGetJet.Models;
+using WinGetJet.Applications.Models;
 
-namespace WinGetJet.ViewModels;
+namespace WinGetJet.Applications.ViewModels;
 
 public interface IUninstallView : IView
 {

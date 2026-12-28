@@ -2,9 +2,9 @@
 using System.Waf.Applications;
 using System.Waf.Foundation;
 using System.Windows.Input;
-using WinGetJet.Models;
+using WinGetJet.Applications.Models;
 
-namespace WinGetJet.ViewModels;
+namespace WinGetJet.Applications.ViewModels;
 
 public interface IMainView : IView { }
 

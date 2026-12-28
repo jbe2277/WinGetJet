@@ -1,6 +1,6 @@
 ﻿using System.Waf.Foundation;
 
-namespace WinGetJet.Models;
+namespace WinGetJet.Applications.Models;
 
 public enum InstallationOperation { None, Upgrade, Uninstall }
 

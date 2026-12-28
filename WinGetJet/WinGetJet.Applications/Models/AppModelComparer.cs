@@ -1,4 +1,4 @@
-namespace WinGetJet.Models;
+namespace WinGetJet.Applications.Models;
 
 public sealed class AppModelComparer : IEqualityComparer<AppModel>
 {

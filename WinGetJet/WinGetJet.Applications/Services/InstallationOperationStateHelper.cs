@@ -1,7 +1,7 @@
 ﻿using WinGetPackageManager.Abstractions;
-using WinGetJet.Models;
+using WinGetJet.Applications.Models;
 
-namespace WinGetJet.Services;
+namespace WinGetJet.Applications.Services;
 
 public static class InstallationOperationStateHelper
 {
