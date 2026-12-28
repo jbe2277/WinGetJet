@@ -22,7 +22,7 @@ public partial class App : Application
 {
     private static readonly (string loggerNamePattern, LogLevel minLevel)[] logSettings =
     [
-        ("WGJ", LogLevel.Info),
+        ("WGJ.W", LogLevel.Info),
         ("WGJ.P", LogLevel.Info),
         ("WGJ.A", LogLevel.Info),
     ];
