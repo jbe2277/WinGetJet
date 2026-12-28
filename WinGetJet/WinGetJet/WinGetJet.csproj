@@ -50,7 +50,7 @@
   <ItemGroup>    
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" />
     <PackageReference Include="Microsoft.WindowsAppSDK" />
-    <PackageReference Include="Microsoft.Windows.SDK.BuildTools.WinApp" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools.WinApp" PrivateAssets="all" />
     <PackageReference Include="Microsoft.WindowsPackageManager.ComInterop" />
     <PackageReference Include="NLog.Targets.AtomicFile" />
     <PackageReference Include="NLog.Targets.Trace" />
