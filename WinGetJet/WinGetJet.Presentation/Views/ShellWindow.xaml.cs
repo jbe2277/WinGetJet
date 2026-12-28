@@ -8,7 +8,7 @@ using Windows.UI.ViewManagement;
 using WinGetJet.Applications.Services;
 using WinGetJet.Applications.ViewModels;
 
-namespace WinGetJet.Views;
+namespace WinGetJet.Presentation.Views;
 
 public sealed partial class ShellWindow : Window, IShellView
 {

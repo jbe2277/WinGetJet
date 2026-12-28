@@ -1,7 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
-namespace WinGetJet.Views;
+namespace WinGetJet.Presentation.Views;
 
 public sealed partial class ExpandableTextBlock : UserControl
 {
