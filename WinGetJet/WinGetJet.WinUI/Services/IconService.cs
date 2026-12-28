@@ -7,7 +7,7 @@ using Windows.Storage;
 using Windows.Storage.FileProperties;
 using WinGetJet.Applications.Models;
 
-namespace WinGetJet.Services;
+namespace WinGetJet.WinUI.Services;
 
 internal static class IconService
 {

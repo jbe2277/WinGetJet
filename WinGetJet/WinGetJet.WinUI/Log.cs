@@ -1,6 +1,6 @@
 ﻿using NLog;
 
-namespace WinGetJet;
+namespace WinGetJet.WinUI;
 
 internal static class Log
 {

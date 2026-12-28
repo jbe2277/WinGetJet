@@ -13,7 +13,7 @@
   <Project Path="WinGetJet.Applications/WinGetJet.Applications.csproj" />
   <Project Path="WinGetJet.Presentation.Tests/WinGetJet.Presentation.Tests.csproj" Id="ac024977-09fb-45e9-ba8d-02a33415812e" />
   <Project Path="WinGetJet.Presentation/WinGetJet.Presentation.csproj" />
-  <Project Path="WinGetJet/WinGetJet.csproj">
+  <Project Path="WinGetJet.WinUI/WinGetJet.WinUI.csproj">
     <Platform Solution="*|ARM64" Project="ARM64" />
     <Platform Solution="*|x64" Project="x64" />
     <Deploy />
