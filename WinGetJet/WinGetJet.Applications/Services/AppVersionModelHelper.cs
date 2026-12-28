@@ -3,7 +3,7 @@ using WinGetJet.Models;
 
 namespace WinGetJet.Services;
 
-internal static class AppVersionModelHelper
+public static class AppVersionModelHelper
 {
     public static AppVersionModel CreateModel(this PackageVersionDetails x)
     {

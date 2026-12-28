@@ -26,11 +26,11 @@ public class MainViewModel : ViewModelCore<IMainView>, IFilterable
 
     public ObservableListViewCore<AppModel> AppsView { get; }
 
-    public ICommand RefreshCommand { get; internal set; } = DelegateCommand.DisabledCommand;
+    public ICommand RefreshCommand { get; set; } = DelegateCommand.DisabledCommand;
 
-    public ICommand UpdateCommand { get; internal set; } = DelegateCommand.DisabledCommand;
+    public ICommand UpdateCommand { get; set; } = DelegateCommand.DisabledCommand;
 
-    public ICommand UninstallCommand { get; internal set; } = DelegateCommand.DisabledCommand;
+    public ICommand UninstallCommand { get; set; } = DelegateCommand.DisabledCommand;
 
     public string FilterText { get; set => SetProperty(ref field, value); } = "";
 

@@ -18,6 +18,7 @@
     <Platform Solution="*|ARM64" Project="ARM64" />
     <Platform Solution="*|x64" Project="x64" />
   </Project>
+  <Project Path="WinGetJet.Applications/WinGetJet.Applications.csproj" Id="8bc405c3-632e-40e5-ab02-88cfea23ec1f" />
   <Project Path="WinGetJet/WinGetJet.csproj">
     <Platform Solution="*|ARM64" Project="ARM64" />
     <Platform Solution="*|x64" Project="x64" />
