@@ -4,13 +4,13 @@ using System.Waf.Applications;
 using Windows.UI;
 using Windows.UI.ViewManagement;
 
-namespace WinGetJet.Presentation.Views;
+namespace WinGetJet.Presentation.Controls;
 
-public sealed partial class LoadingView : UserControl
+public sealed partial class LoadingControl : UserControl
 {
     private readonly UISettings uiSettings = new();
 
-    public LoadingView()
+    public LoadingControl()
     {
         InitializeComponent();
         // Fade the glow to a fully transparent accent color to avoid a dark fringe at the gradient edge
