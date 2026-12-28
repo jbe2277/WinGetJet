@@ -3,7 +3,7 @@ using WinGetJet.Models;
 
 namespace WinGetJet.Services;
 
-internal static class InstallationOperationStateHelper
+public static class InstallationOperationStateHelper
 {
     public static InstallationResultStatus ToModel(this PackageInstallStatus status) => status switch
     {

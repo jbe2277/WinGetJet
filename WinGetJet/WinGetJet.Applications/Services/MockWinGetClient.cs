@@ -2,7 +2,7 @@
 
 namespace WinGetJet.Services;
 
-internal class MockWinGetClient : IWinGetClient
+public class MockWinGetClient : IWinGetClient
 {
     private readonly List<PackageInfo> installedPackages =
     [

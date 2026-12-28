@@ -52,14 +52,13 @@
     <PackageReference Include="Microsoft.WindowsAppSDK" VersionOverride="*" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools.WinApp" VersionOverride="*" />
     <PackageReference Include="Microsoft.WindowsPackageManager.ComInterop" />
-    <PackageReference Include="NLog" />
     <PackageReference Include="NLog.Targets.AtomicFile" />
     <PackageReference Include="NLog.Targets.Trace" />
-    <PackageReference Include="System.Waf.Core" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\WinGetPackageManager.ComInterop\WinGetPackageManager.ComInterop.csproj" />
+    <ProjectReference Include="..\WinGetJet.Applications\WinGetJet.Applications.csproj" />
   </ItemGroup>
 
   <!--
