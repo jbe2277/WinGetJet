@@ -4,6 +4,9 @@
   </PropertyGroup>
   
   <ItemGroup>
+    <PackageVersion Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.3231" />
+    <PackageVersion Include="Microsoft.WindowsAppSDK" Version="2.7.2" />
+    <PackageVersion Include="Microsoft.Windows.SDK.BuildTools.WinApp" Version="0.9.0" />
     <PackageVersion Include="Microsoft.WindowsPackageManager.ComInterop" Version="1.29.380" />
     <PackageVersion Include="NLog" Version="6.2.2" />
     <PackageVersion Include="NLog.Targets.AtomicFile" Version="6.2.2" />
