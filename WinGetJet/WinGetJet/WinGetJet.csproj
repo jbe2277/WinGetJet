@@ -48,9 +48,9 @@
     <PropertyGroup> above to opt out.
   -->
   <ItemGroup>    
-    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" VersionOverride="*" />
-    <PackageReference Include="Microsoft.WindowsAppSDK" VersionOverride="*" />
-    <PackageReference Include="Microsoft.Windows.SDK.BuildTools.WinApp" VersionOverride="*" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" />
+    <PackageReference Include="Microsoft.WindowsAppSDK" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools.WinApp" />
     <PackageReference Include="Microsoft.WindowsPackageManager.ComInterop" />
     <PackageReference Include="NLog.Targets.AtomicFile" />
     <PackageReference Include="NLog.Targets.Trace" />
