@@ -4,6 +4,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:c="using:WinGetJet.Presentation.Controls"
     xmlns:v="using:WinGetJet.Presentation.Views"
     xmlns:m="using:WinGetJet.Applications.Models"
     xmlns:wpm="using:WinGetPackageManager.Abstractions"
@@ -24,7 +25,7 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <TextBlock Text="{x:Bind v:ViewConvert.Format('{0} apps found ({1} updates available)', ViewModel.AppsView.Count, ViewModel.UpdateCount), Mode=OneWay}" 
+            <TextBlock Text="{x:Bind c:ViewConvert.Format('{0} apps found ({1} updates available)', ViewModel.AppsView.Count, ViewModel.UpdateCount), Mode=OneWay}" 
                        VerticalAlignment="Center" AutomationProperties.AutomationId="AppsFoundTextBlock"/>
 
             <CheckBox Grid.Column="1" Content="Show only apps with updates" IsChecked="{x:Bind ViewModel.ShowOnlyUpdates, Mode=TwoWay}" 
@@ -63,7 +64,7 @@
                                 <ColumnDefinition Width="32" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <v:AppIcon Width="32" Height="32" VerticalAlignment="Center" Icon="{x:Bind (media:ImageSource)Icon, Mode=OneWay, FallbackValue={x:Null}, TargetNullValue={x:Null}}"
+                            <c:AppIcon Width="32" Height="32" VerticalAlignment="Center" Icon="{x:Bind (media:ImageSource)Icon, Mode=OneWay, FallbackValue={x:Null}, TargetNullValue={x:Null}}"
                                        IsUpdateAvailable="{x:Bind IsUpdateAvailable, Mode=OneWay}" />
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
                                 <TextBlock Text="{x:Bind Name}" Style="{StaticResource BodyStrongTextBlockStyle}" FontWeight="Normal" FontSize="16" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" AutomationProperties.AutomationId="AppNameTextBlock"/>
@@ -82,16 +83,16 @@
                   AutomationProperties.Name="DetailsView" AutomationProperties.AutomationId="DetailsView">
                 <TextBlock Text="Select an app to see its details." HorizontalAlignment="Center" VerticalAlignment="Center"
                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                           Visibility="{x:Bind v:ViewConvert.IsNotVisible(ViewModel.SelectedApp), Mode=OneWay, FallbackValue=Visible}" AutomationProperties.AutomationId="NoAppSelectedTextBlock"/>
+                           Visibility="{x:Bind c:ViewConvert.IsNotVisible(ViewModel.SelectedApp), Mode=OneWay, FallbackValue=Visible}" AutomationProperties.AutomationId="NoAppSelectedTextBlock"/>
 
-                <ScrollViewer Visibility="{x:Bind v:ViewConvert.IsVisible(ViewModel.SelectedApp), Mode=OneWay, FallbackValue=Collapsed}">
+                <ScrollViewer Visibility="{x:Bind c:ViewConvert.IsVisible(ViewModel.SelectedApp), Mode=OneWay, FallbackValue=Collapsed}">
                     <StackPanel Padding="16" Spacing="18">
                         <Grid ColumnSpacing="12">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="48" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <v:AppIcon Width="48" Height="48" VerticalAlignment="Top" 
+                            <c:AppIcon Width="48" Height="48" VerticalAlignment="Top" 
                                        Icon="{x:Bind (media:ImageSource)ViewModel.SelectedApp.Icon, Mode=OneWay, FallbackValue={x:Null}, TargetNullValue={x:Null}}"
                                        IsUpdateAvailable="{x:Bind ViewModel.SelectedApp.IsUpdateAvailable, Mode=OneWay, FallbackValue=False}"
                                        AutomationProperties.AutomationId="AppIcon" />
@@ -101,7 +102,7 @@
                                            AutomationProperties.AutomationId="AppNameTextBlock"/>
                                 <TextBlock Text="{x:Bind ViewModel.SelectedApp.DefaultVersionDetails.Publisher.Text, Mode=OneWay}" 
                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"
-                                           Visibility="{x:Bind v:ViewConvert.IsVisible(ViewModel.SelectedApp.DefaultVersionDetails.Publisher.Text), Mode=OneWay, FallbackValue=Collapsed}" 
+                                           Visibility="{x:Bind c:ViewConvert.IsVisible(ViewModel.SelectedApp.DefaultVersionDetails.Publisher.Text), Mode=OneWay, FallbackValue=Collapsed}" 
                                            AutomationProperties.AutomationId="PublisherHeaderTextBlock"/>
                             </StackPanel>
                         </Grid>
@@ -138,10 +139,10 @@
                                     <ComboBox x:Name="VersionComboBox" HorizontalAlignment="Stretch" 
                                               ItemsSource="{x:Bind ViewModel.SelectedApp.AvailableVersions, Mode=OneWay}"                                              
                                               SelectedItem="{x:Bind ViewModel.SelectedApp.SelectedVersion, Mode=OneWay}" SelectionChanged="VersionComboBoxSelectionChanged" DisplayMemberPath="Version"
-                                              IsEnabled="{x:Bind v:ViewConvert.HasItems(ViewModel.SelectedApp.AvailableVersions), Mode=OneWay, FallbackValue=False}"
+                                              IsEnabled="{x:Bind c:ViewConvert.HasItems(ViewModel.SelectedApp.AvailableVersions), Mode=OneWay, FallbackValue=False}"
                                               AutomationProperties.AutomationId="VersionComboBox"/>
                                     <TextBlock Grid.Column="1" VerticalAlignment="Center"
-                                               Text="{x:Bind v:ViewConvert.GetSourceDisplayName(ViewModel.SelectedApp.SelectedVersionDetails.Source), Mode=OneWay, FallbackValue=''}" 
+                                               Text="{x:Bind c:ViewConvert.GetSourceDisplayName(ViewModel.SelectedApp.SelectedVersionDetails.Source), Mode=OneWay, FallbackValue=''}" 
                                                AutomationProperties.AutomationId="SourceTextBlock"/>
                                 </Grid>
                             </Grid>
@@ -155,12 +156,12 @@
                                     <StackPanel Spacing="4" Visibility="{x:Bind v:MainView.IsDownloadVisible(ViewModel.SelectedApp.InstallationOperationState.Operation), Mode=OneWay, FallbackValue=Collapsed}">
                                         <TextBlock Text="{x:Bind v:MainView.DownloadInfo(ViewModel.SelectedApp.InstallationOperationState.BytesDownloaded, ViewModel.SelectedApp.InstallationOperationState.BytesToDownload, ViewModel.SelectedApp.InstallationOperationState.DownloadProgress), Mode=OneWay, FallbackValue=''}"
                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.AutomationId="DownloadProgressTextBlock"/>
-                                        <ProgressBar Maximum="100" Value="{x:Bind v:ViewConvert.ToPercent(ViewModel.SelectedApp.InstallationOperationState.DownloadProgress), Mode=OneWay, FallbackValue=0}"
+                                        <ProgressBar Maximum="100" Value="{x:Bind c:ViewConvert.ToPercent(ViewModel.SelectedApp.InstallationOperationState.DownloadProgress), Mode=OneWay, FallbackValue=0}"
                                                      AutomationProperties.AutomationId="DownloadProgressBar"/>
                                     </StackPanel>
                                     <TextBlock Text="{x:Bind v:MainView.InstallInfo(ViewModel.SelectedApp.InstallationOperationState.Operation, ViewModel.SelectedApp.InstallationOperationState.InstallProgress), Mode=OneWay, FallbackValue=''}"
                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.AutomationId="InstallProgressTextBlock"/>
-                                    <ProgressBar Maximum="100" Value="{x:Bind v:ViewConvert.ToPercent(ViewModel.SelectedApp.InstallationOperationState.InstallProgress), Mode=OneWay, FallbackValue=0}"
+                                    <ProgressBar Maximum="100" Value="{x:Bind c:ViewConvert.ToPercent(ViewModel.SelectedApp.InstallationOperationState.InstallProgress), Mode=OneWay, FallbackValue=0}"
                                                  AutomationProperties.AutomationId="InstallProgressBar"/>
                                 </StackPanel>
                             </StackPanel>
@@ -180,11 +181,11 @@
                                 <TextBlock Grid.Row="0" Text="Publisher" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
                                 <TextBlock Grid.Row="0" Grid.Column="1" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" IsTextSelectionEnabled="True"
                                            Text="{x:Bind ViewModel.SelectedApp.DefaultVersionDetails.Publisher.Text, Mode=OneWay, FallbackValue=''}" 
-                                           Visibility="{x:Bind v:ViewConvert.IsNotVisible(ViewModel.SelectedApp.DefaultVersionDetails.Publisher.Url), Mode=OneWay, FallbackValue=Visible}" 
+                                           Visibility="{x:Bind c:ViewConvert.IsNotVisible(ViewModel.SelectedApp.DefaultVersionDetails.Publisher.Url), Mode=OneWay, FallbackValue=Visible}" 
                                            AutomationProperties.AutomationId="PublisherTextBlock"/>
                                 <HyperlinkButton Grid.Row="0" Grid.Column="1" Padding="0" BorderThickness="0" VerticalAlignment="Center" 
                                                  NavigateUri="{x:Bind ViewModel.SelectedApp.DefaultVersionDetails.Publisher.Url, Mode=OneWay, FallbackValue={x:Null}}"
-                                                 Visibility="{x:Bind v:ViewConvert.IsVisible(ViewModel.SelectedApp.DefaultVersionDetails.Publisher.Url), Mode=OneWay, FallbackValue=Collapsed}"
+                                                 Visibility="{x:Bind c:ViewConvert.IsVisible(ViewModel.SelectedApp.DefaultVersionDetails.Publisher.Url), Mode=OneWay, FallbackValue=Collapsed}"
                                                  AutomationProperties.AutomationId="PublisherHyperlinkButton">
                                     <TextBlock Text="{x:Bind ViewModel.SelectedApp.DefaultVersionDetails.Publisher.Text, Mode=OneWay}" TextTrimming="CharacterEllipsis" 
                                                AutomationProperties.AutomationId="PublisherTextBlock"/>
@@ -192,11 +193,11 @@
                                 <TextBlock Grid.Row="1" Text="License" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
                                 <TextBlock Grid.Row="1" Grid.Column="1" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" IsTextSelectionEnabled="True"
                                            Text="{x:Bind ViewModel.SelectedApp.DefaultVersionDetails.License.Text, Mode=OneWay, FallbackValue=''}"
-                                           Visibility="{x:Bind v:ViewConvert.IsNotVisible(ViewModel.SelectedApp.DefaultVersionDetails.License.Url), Mode=OneWay, FallbackValue=Visible}" 
+                                           Visibility="{x:Bind c:ViewConvert.IsNotVisible(ViewModel.SelectedApp.DefaultVersionDetails.License.Url), Mode=OneWay, FallbackValue=Visible}" 
                                            AutomationProperties.AutomationId="LicenseTextBlock"/>
                                 <HyperlinkButton Grid.Row="1" Grid.Column="1" Padding="0" BorderThickness="0" VerticalAlignment="Center" 
                                                  NavigateUri="{x:Bind ViewModel.SelectedApp.DefaultVersionDetails.License.Url, Mode=OneWay, FallbackValue={x:Null}}"
-                                                 Visibility="{x:Bind v:ViewConvert.IsVisible(ViewModel.SelectedApp.DefaultVersionDetails.License.Url), Mode=OneWay, FallbackValue=Collapsed}"
+                                                 Visibility="{x:Bind c:ViewConvert.IsVisible(ViewModel.SelectedApp.DefaultVersionDetails.License.Url), Mode=OneWay, FallbackValue=Collapsed}"
                                                  AutomationProperties.AutomationId="LicenseHyperlinkButton">
                                     <TextBlock Text="{x:Bind ViewModel.SelectedApp.DefaultVersionDetails.License.Text, Mode=OneWay}" TextTrimming="CharacterEllipsis" 
                                                AutomationProperties.AutomationId="LicenseTextBlock"/>
@@ -210,21 +211,21 @@
 
                         <StackPanel Orientation="Horizontal" Spacing="24">
                             <StackPanel Orientation="Horizontal" Spacing="8"
-                                    Visibility="{x:Bind v:ViewConvert.IsVisible(ViewModel.SelectedApp.DefaultVersionDetails.PackageUrl), Mode=OneWay, FallbackValue=Collapsed}">
+                                    Visibility="{x:Bind c:ViewConvert.IsVisible(ViewModel.SelectedApp.DefaultVersionDetails.PackageUrl), Mode=OneWay, FallbackValue=Collapsed}">
                                 <FontIcon Glyph="&#xE774;" FontSize="16" VerticalAlignment="Center" />
                                 <HyperlinkButton Content="Homepage" Padding="0,0,0,2" VerticalAlignment="Center" 
                                                  NavigateUri="{x:Bind ViewModel.SelectedApp.DefaultVersionDetails.PackageUrl, Mode=OneWay, FallbackValue={x:Null}}" 
                                                  AutomationProperties.AutomationId="HomepageHyperlinkButton"/>
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Spacing="8"
-                                    Visibility="{x:Bind v:ViewConvert.IsVisible(ViewModel.SelectedApp.DefaultVersionDetails.PrivacyUrl), Mode=OneWay, FallbackValue=Collapsed}">
+                                    Visibility="{x:Bind c:ViewConvert.IsVisible(ViewModel.SelectedApp.DefaultVersionDetails.PrivacyUrl), Mode=OneWay, FallbackValue=Collapsed}">
                                 <FontIcon Glyph="&#xE8D7;" FontSize="16" VerticalAlignment="Center" />
                                 <HyperlinkButton Content="Privacy Policy" Padding="0,0,0,2" VerticalAlignment="Center" 
                                                  NavigateUri="{x:Bind ViewModel.SelectedApp.DefaultVersionDetails.PrivacyUrl, Mode=OneWay, FallbackValue={x:Null}}" 
                                                  AutomationProperties.AutomationId="PrivacyPolicyHyperlinkButton"/>
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Spacing="8"
-                                    Visibility="{x:Bind v:ViewConvert.IsVisible(ViewModel.SelectedApp.DefaultVersionDetails.PublisherSupportUrl), Mode=OneWay, FallbackValue=Collapsed}">
+                                    Visibility="{x:Bind c:ViewConvert.IsVisible(ViewModel.SelectedApp.DefaultVersionDetails.PublisherSupportUrl), Mode=OneWay, FallbackValue=Collapsed}">
                                 <FontIcon Glyph="&#xEA6B;" FontSize="16" VerticalAlignment="Center" />
                                 <HyperlinkButton Content="Support" Padding="0,0,0,2" VerticalAlignment="Center" 
                                                  NavigateUri="{x:Bind ViewModel.SelectedApp.DefaultVersionDetails.PublisherSupportUrl, Mode=OneWay, FallbackValue={x:Null}}" 
@@ -233,7 +234,7 @@
                         </StackPanel>
 
                         <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,-14,0,0"
-                                    Visibility="{x:Bind v:ViewConvert.IsVisible(ViewModel.SelectedApp.DefaultVersionDetails.Documentations), Mode=OneWay, FallbackValue=Collapsed}">
+                                    Visibility="{x:Bind c:ViewConvert.IsVisible(ViewModel.SelectedApp.DefaultVersionDetails.Documentations), Mode=OneWay, FallbackValue=Collapsed}">
                             <FontIcon Glyph="&#xE71B;" FontSize="16" VerticalAlignment="Center" />
                             <ItemsControl ItemsSource="{x:Bind ViewModel.SelectedApp.DefaultVersionDetails.Documentations, Mode=OneWay}">
                                 <ItemsControl.ItemsPanel>
@@ -250,28 +251,28 @@
                             </ItemsControl>
                         </StackPanel>
 
-                        <StackPanel Spacing="4" Visibility="{x:Bind v:ViewConvert.IsAnyVisible(ViewModel.SelectedApp.SelectedVersionDetails.ReleaseNotes.Text, ViewModel.SelectedApp.SelectedVersionDetails.ReleaseNotes.Url), Mode=OneWay, FallbackValue=Collapsed}">
+                        <StackPanel Spacing="4" Visibility="{x:Bind c:ViewConvert.IsAnyVisible(ViewModel.SelectedApp.SelectedVersionDetails.ReleaseNotes.Text, ViewModel.SelectedApp.SelectedVersionDetails.ReleaseNotes.Url), Mode=OneWay, FallbackValue=Collapsed}">
                             <TextBlock Text="Release notes" Style="{StaticResource BodyStrongTextBlockStyle}" />
                             <StackPanel Orientation="Horizontal" Spacing="8"
-                                        Visibility="{x:Bind v:ViewConvert.IsVisible(ViewModel.SelectedApp.SelectedVersionDetails.ReleaseNotes.Url), Mode=OneWay, FallbackValue=Collapsed}">
+                                        Visibility="{x:Bind c:ViewConvert.IsVisible(ViewModel.SelectedApp.SelectedVersionDetails.ReleaseNotes.Url), Mode=OneWay, FallbackValue=Collapsed}">
                                 <FontIcon Glyph="&#xE8A5;" FontSize="16" VerticalAlignment="Center" />
                                 <HyperlinkButton Content="Release notes" Padding="0,0,0,2" VerticalAlignment="Center" NavigateUri="{x:Bind ViewModel.SelectedApp.SelectedVersionDetails.ReleaseNotes.Url, Mode=OneWay, FallbackValue={x:Null}}" 
                                                  AutomationProperties.AutomationId="ReleaseNotesHyperlinkButton"/>
                             </StackPanel>
-                            <v:ExpandableTextBlock Text="{x:Bind ViewModel.SelectedApp.SelectedVersionDetails.ReleaseNotes.Text, Mode=OneWay}"
-                                                   Visibility="{x:Bind v:ViewConvert.IsVisible(ViewModel.SelectedApp.SelectedVersionDetails.ReleaseNotes.Text), Mode=OneWay, FallbackValue=Collapsed}" 
+                            <c:ExpandableTextBlock Text="{x:Bind ViewModel.SelectedApp.SelectedVersionDetails.ReleaseNotes.Text, Mode=OneWay}"
+                                                   Visibility="{x:Bind c:ViewConvert.IsVisible(ViewModel.SelectedApp.SelectedVersionDetails.ReleaseNotes.Text), Mode=OneWay, FallbackValue=Collapsed}" 
                                                    AutomationProperties.AutomationId="ReleaseNotesTextBlock"/>
                         </StackPanel>
 
-                        <StackPanel Spacing="4" Visibility="{x:Bind v:ViewConvert.IsVisible(ViewModel.SelectedApp.DefaultVersionDetails.Description), Mode=OneWay, FallbackValue=Collapsed}">
+                        <StackPanel Spacing="4" Visibility="{x:Bind c:ViewConvert.IsVisible(ViewModel.SelectedApp.DefaultVersionDetails.Description), Mode=OneWay, FallbackValue=Collapsed}">
                             <TextBlock Text="Description" Style="{StaticResource BodyStrongTextBlockStyle}" />
-                            <v:ExpandableTextBlock Text="{x:Bind ViewModel.SelectedApp.DefaultVersionDetails.Description, Mode=OneWay}" 
+                            <c:ExpandableTextBlock Text="{x:Bind ViewModel.SelectedApp.DefaultVersionDetails.Description, Mode=OneWay}" 
                                                    AutomationProperties.AutomationId="DescriptionTextBlock"/>
                         </StackPanel>
 
-                        <StackPanel Spacing="4" Visibility="{x:Bind v:ViewConvert.IsVisible(ViewModel.SelectedApp.DefaultVersionDetails.Tags), Mode=OneWay, FallbackValue=Collapsed}">
+                        <StackPanel Spacing="4" Visibility="{x:Bind c:ViewConvert.IsVisible(ViewModel.SelectedApp.DefaultVersionDetails.Tags), Mode=OneWay, FallbackValue=Collapsed}">
                             <TextBlock Text="Tags" Style="{StaticResource BodyStrongTextBlockStyle}" />
-                            <v:ExpandableTextBlock Text="{x:Bind v:ViewConvert.Join(ViewModel.SelectedApp.DefaultVersionDetails.Tags), Mode=OneWay}"
+                            <c:ExpandableTextBlock Text="{x:Bind c:ViewConvert.Join(ViewModel.SelectedApp.DefaultVersionDetails.Tags), Mode=OneWay}"
                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" 
                                                    AutomationProperties.AutomationId="TagsTextBlock"/>
                         </StackPanel>

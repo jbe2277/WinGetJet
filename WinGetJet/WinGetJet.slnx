@@ -11,6 +11,7 @@
   </Folder>
   <Project Path="WinGetJet.Applications.Tests/WinGetJet.Applications.Tests.csproj" />
   <Project Path="WinGetJet.Applications/WinGetJet.Applications.csproj" />
+  <Project Path="WinGetJet.Presentation.Tests/WinGetJet.Presentation.Tests.csproj" Id="ac024977-09fb-45e9-ba8d-02a33415812e" />
   <Project Path="WinGetJet.Presentation/WinGetJet.Presentation.csproj" />
   <Project Path="WinGetJet/WinGetJet.csproj">
     <Platform Solution="*|ARM64" Project="ARM64" />
