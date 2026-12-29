@@ -9,6 +9,8 @@ namespace WinGetJet.Applications.ViewModels;
 public interface IShellView : IView 
 {
     object? ContentPage { get; set; }
+
+    void Activate();
 }
 
 public class ShellViewModel : ViewModelCore<IShellView>, INotificationService
@@ -34,6 +36,8 @@ public class ShellViewModel : ViewModelCore<IShellView>, INotificationService
     public ICommand NotificationCloseCommand => notificationCloseCommand;
 
     public ICommand NotificationNextCommand => notificationNextCommand;
+
+    public void Activate() => ViewCore.Activate();
 
     public void AddNotification(Notification notification)
     {
