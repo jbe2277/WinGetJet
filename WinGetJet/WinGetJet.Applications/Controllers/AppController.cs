@@ -21,13 +21,13 @@ internal class AppController : IAppController
     private readonly SemaphoreSlim loadDetailsSemaphore = new(16);
     private readonly IWinGetClient winGetClient;
     private readonly IIconService iconService;
-    private readonly AsyncDelegateCommand refreshCommand;
-    private readonly AsyncDelegateCommand updateCommand;
-    private readonly AsyncDelegateCommand uninstallCommand;
     private readonly Lazy<ShellViewModel> shellViewModel;
     private readonly Lazy<MainViewModel> mainViewModel;
     private readonly Func<UpdateViewModel> updateViewModelFact;
     private readonly Func<UninstallViewModel> uninstallViewModelFact;
+    private readonly AsyncDelegateCommand refreshCommand;
+    private readonly AsyncDelegateCommand updateCommand;
+    private readonly AsyncDelegateCommand uninstallCommand;
 
     public AppController(IWinGetClient winGetClient, IIconService iconService, Lazy<ShellViewModel> shellViewModel, Lazy<MainViewModel> mainViewModel, Func<UpdateViewModel> updateViewModelFact, Func<UninstallViewModel> uninstallViewModelFact)
     {
