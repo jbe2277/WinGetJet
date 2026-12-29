@@ -6,22 +6,23 @@ using Windows.Management.Deployment;
 using Windows.Storage;
 using Windows.Storage.FileProperties;
 using WinGetJet.Applications.Models;
+using WinGetJet.Applications.Services;
 
 namespace WinGetJet.WinUI.Services;
 
-internal static class IconService
+internal class IconService : IIconService
 {
     private const int IconSize = 48;
     private static readonly PackageManager packageManager = new();
 
-    public static async Task<ImageSource?> ResolveIconAsync(AppModel app)
+    public async Task<object?> ResolveIconAsync(AppModel appModel)
     {
-        if (app.DefaultVersionDetails?.IconUrl is not null)
+        if (appModel.DefaultVersionDetails?.IconUrl is not null)
         {
-            return new BitmapImage { DecodePixelWidth = IconSize, UriSource = app.DefaultVersionDetails.IconUrl };
+            return new BitmapImage { DecodePixelWidth = IconSize, UriSource = appModel.DefaultVersionDetails.IconUrl };
         }
 
-        foreach (var productCode in app.ProductCodes)
+        foreach (var productCode in appModel.ProductCodes)
         {
             var icon = await TryGetPackageLogoAsync(productCode) ?? await TryGetDisplayIconAsync(productCode);
             if (icon is not null) return icon;
