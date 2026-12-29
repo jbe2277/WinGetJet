@@ -4,14 +4,14 @@ using WinGetJet.Applications.ViewModels;
 
 namespace WinGetJet.Presentation.Views;
 
-public sealed partial class UninstallView : ContentDialog, IUninstallView
+public sealed partial class UpdateDialog : ContentDialog, IUpdateView
 {
-    public UninstallView()
+    public UpdateDialog()
     {
         InitializeComponent();
     }
 
-    public UninstallViewModel ViewModel => (UninstallViewModel)DataContext;
+    public UpdateViewModel ViewModel => (UpdateViewModel)DataContext;
 
     public async Task<bool> ShowDialogAsync(object owner)
     {

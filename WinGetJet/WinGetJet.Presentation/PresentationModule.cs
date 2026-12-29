@@ -10,7 +10,7 @@ public class PresentationModule : Module
     {
         builder.RegisterType<ShellWindow>().As<IShellView>().AsSelf().SingleInstance();
         builder.RegisterType<MainView>().As<IMainView>().AsSelf().SingleInstance();
-        builder.RegisterType<UpdateView>().As<IUpdateView>().AsSelf();
-        builder.RegisterType<UninstallView>().As<IUninstallView>().AsSelf();
+        builder.RegisterType<UpdateDialog>().As<IUpdateView>().AsSelf();
+        builder.RegisterType<UninstallDialog>().As<IUninstallView>().AsSelf();
     }
 }
