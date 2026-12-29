@@ -67,12 +67,11 @@ public partial class App : Application
 
         if (Environment.GetCommandLineArgs().Contains("--UseMock=true", StringComparer.OrdinalIgnoreCase))
         {
-            builder.RegisterType<MockWinGetClient>().As<IWinGetClient>().SingleInstance();
+            builder.RegisterType<MockPackageService>().As<IPackageService>().SingleInstance();
         }
         else
         {
             builder.RegisterType<PackageService>().As<IPackageService>().SingleInstance();
-            builder.RegisterType<WinGetClient>().As<IWinGetClient>().SingleInstance();
         }
         container = builder.Build();
 

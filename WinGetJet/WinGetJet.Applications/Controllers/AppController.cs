@@ -19,7 +19,7 @@ internal class AppController : IAppController
 {
     private readonly TaskScheduler uiTaskScheduler = TaskScheduler.FromCurrentSynchronizationContext();
     private readonly SemaphoreSlim loadDetailsSemaphore = new(16);
-    private readonly IWinGetClient winGetClient;
+    private readonly IPackageService packageService;
     private readonly IIconService iconService;
     private readonly Lazy<ShellViewModel> shellViewModel;
     private readonly Lazy<MainViewModel> mainViewModel;
@@ -29,9 +29,9 @@ internal class AppController : IAppController
     private readonly AsyncDelegateCommand updateCommand;
     private readonly AsyncDelegateCommand uninstallCommand;
 
-    public AppController(IWinGetClient winGetClient, IIconService iconService, Lazy<ShellViewModel> shellViewModel, Lazy<MainViewModel> mainViewModel, Func<UpdateViewModel> updateViewModelFact, Func<UninstallViewModel> uninstallViewModelFact)
+    public AppController(IPackageService packageService, IIconService iconService, Lazy<ShellViewModel> shellViewModel, Lazy<MainViewModel> mainViewModel, Func<UpdateViewModel> updateViewModelFact, Func<UninstallViewModel> uninstallViewModelFact)
     {
-        this.winGetClient = winGetClient;
+        this.packageService = packageService;
         this.iconService = iconService;
         this.shellViewModel = shellViewModel;
         this.mainViewModel = mainViewModel;
@@ -65,7 +65,7 @@ internal class AppController : IAppController
         try
         {
             var timeStamp = Stopwatch.GetTimestamp();
-            var packages = await winGetClient.GetInstalledPackagesAsync();
+            var packages = await packageService.GetInstalledPackagesAsync();
             foreach (var app in packages.OrderBy(a => a.Name))
                 MainViewModel.AppsSource.Add(new AppModel(app.Id, app.Name, app.ProductCodes, app.InstalledVersion));
             MainViewModel.SelectedApp = MainViewModel.AppsView.FirstOrDefault();
@@ -84,8 +84,8 @@ internal class AppController : IAppController
 
     private async Task RefreshPackages()
     {
-        winGetClient.InvalidateCache();
-        var packages = await winGetClient.GetInstalledPackagesAsync();
+        packageService.InvalidateCache();
+        var packages = await packageService.GetInstalledPackagesAsync();
         var appModels = packages.OrderBy(a => a.Name).Select(x => new AppModel(x.Id, x.Name, x.ProductCodes, x.InstalledVersion)).ToArray();
         CollectionHelper.Merge(MainViewModel.AppsSource, appModels, AppModelComparer.Default, null, null, null, moveAction: MainViewModel.AppsSource.Move);
         foreach (var app in MainViewModel.AppsSource)
@@ -118,7 +118,7 @@ internal class AppController : IAppController
         state.Operation = InstallationOperation.Upgrade;
         state.Status = InstallationOperationStatus.InProgress;
         state.Reset();
-        var upgradeResult = await winGetClient.UpgradeAsync(app.Id, targetVersion, updateViewModel.AgreementsAccepted, x =>
+        var upgradeResult = await packageService.UpgradeAsync(app.Id, targetVersion, updateViewModel.AgreementsAccepted, x =>
         {
             TaskHelper.Run(() =>
             {
@@ -158,7 +158,7 @@ internal class AppController : IAppController
         state.Operation = InstallationOperation.Uninstall;
         state.Status = InstallationOperationStatus.InProgress;
         state.Reset();
-        var uninstallResult = await winGetClient.UninstallAsync(app.Id, x =>
+        var uninstallResult = await packageService.UninstallAsync(app.Id, x =>
         {
             TaskHelper.Run(() => state.InstallProgress = Math.Min(x.UninstallationProgress, 0.99), uiTaskScheduler);
         }, CancellationToken.None);
@@ -195,7 +195,7 @@ internal class AppController : IAppController
         await loadDetailsSemaphore.WaitAsync();
         try
         {
-            var details = await winGetClient.LoadDetailsAsync(app.Id, null, CancellationToken.None);
+            var details = await packageService.LoadDetailsAsync(app.Id, null, CancellationToken.None);
             if (details is not null)
             {
                 app.IsUpdateAvailable = details.IsUpdateAvailable;
@@ -237,7 +237,7 @@ internal class AppController : IAppController
             {
                 if (!source.VersionDetailsCache.TryGetValue(source.SelectedVersion.Version, out var versionDetails))
                 {
-                    var details = await winGetClient.LoadDetailsAsync(source.Id, new(PackageVersionKind.Available, source.SelectedVersion.Version));
+                    var details = await packageService.LoadDetailsAsync(source.Id, new(PackageVersionKind.Available, source.SelectedVersion.Version));
                     versionDetails = details?.VersionDetails is null ? null : details.VersionDetails.CreateModel();
                     source.VersionDetailsCache[source.SelectedVersion.Version] = versionDetails;
                 }
