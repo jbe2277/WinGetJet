@@ -37,8 +37,6 @@ public class ShellViewModel : ViewModelCore<IShellView>, INotificationService
 
     public ICommand NotificationNextCommand => notificationNextCommand;
 
-    public event EventHandler? Closed;
-
     public void Activate() => ViewCore.Activate();
 
     public void AddNotification(Notification notification)
@@ -46,8 +44,6 @@ public class ShellViewModel : ViewModelCore<IShellView>, INotificationService
         notifications.Add(notification);
         SelectedNotification = notification;
     }
-
-    public void RaiseClosed() => Closed?.Invoke(this, EventArgs.Empty);
 
     private bool CanRemoveSelectedNotification() => SelectedNotification is not null;
 

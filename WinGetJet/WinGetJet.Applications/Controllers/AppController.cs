@@ -50,7 +50,6 @@ internal class AppController : IAppController
     public async void Initialize()
     {
         ShellViewModel.Initialize();
-        ShellViewModel.Closed += (_, _) => Log.Default.Info("{0} closed", ApplicationInfo.ProductName);
 
         MainViewModel.RefreshCommand = refreshCommand;
         MainViewModel.UpdateCommand = updateCommand;

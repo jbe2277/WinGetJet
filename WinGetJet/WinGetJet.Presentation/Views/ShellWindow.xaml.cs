@@ -25,7 +25,6 @@ public sealed partial class ShellWindow : Window, IShellView
 
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
-        Closed += (_, _) => ViewModel.RaiseClosed();
     }
 
     public ShellViewModel ViewModel => (ShellViewModel)DataContext!;

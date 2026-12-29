@@ -9,6 +9,7 @@ using WinGetJet.Applications;
 using WinGetJet.Applications.Controllers;
 using WinGetJet.Applications.Services;
 using WinGetJet.Presentation;
+using WinGetJet.Presentation.Views;
 using WinGetJet.WinUI.Services;
 using WinGetPackageManager.Abstractions;
 using WinGetPackageManager.ComInterop;
@@ -55,7 +56,7 @@ public partial class App : Application
         InitializeComponent();
     }
 
-    protected async override void OnLaunched(LaunchActivatedEventArgs args)
+    protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
         Log.Default.Info("{0} {1} is starting; OS: {2}; .NET: {3}", ApplicationInfo.ProductName, ApplicationInfo.Version, Environment.OSVersion, Environment.Version);
 
@@ -76,6 +77,12 @@ public partial class App : Application
         container = builder.Build();
 
         appController = container.Resolve<IAppController>();
-        appController.Initialize();        
+        appController.Initialize();
+        container.Resolve<ShellWindow>().Closed += MainWindowClosed;
+    }
+
+    private void MainWindowClosed(object sender, WindowEventArgs args)
+    {
+        Log.Default.Info("{0} closed", ApplicationInfo.ProductName);
     }
 }
