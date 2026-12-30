@@ -20,6 +20,18 @@ jobs:
       with:
         dotnet-version: '11'
 
+    - name: 🏷️ Set version
+      shell: pwsh
+      run: |
+        dotnet tool install --global minver-cli --version 8.0.0
+        $version = minver --tag-prefix v
+        "MINVERVERSIONOVERRIDE=$version" >> $env:GITHUB_ENV
+        # MSIX requires a numeric 4-part version without pre-release label; the revision must be 0 for the Store.
+        $msixVersion = ($version -split '[-+]')[0] + '.0'
+        $manifest = "WinGetJet/WinGetJet.WinUI/Package.appxmanifest"
+        (Get-Content $manifest -Raw) -replace '(<Identity\b[^>]*?\bVersion=")[^"]*', "`${1}$msixVersion" | Set-Content $manifest -NoNewline -Encoding utf8BOM
+        Write-Host "Version: $version; MSIX version: $msixVersion"
+
     - name: 🔐 Prepare certificate
       shell: pwsh
       env:

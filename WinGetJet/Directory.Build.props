@@ -2,7 +2,8 @@
   <PropertyGroup>
     <Product>WinGetJet</Product>
     <Copyright>Copyright © 2026 jbe2277</Copyright>
-    
+    <MinVerTagPrefix>v</MinVerTagPrefix>
+
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
