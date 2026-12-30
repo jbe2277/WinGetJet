@@ -41,7 +41,7 @@ public sealed partial class MainView : Page, IMainView
         status != InstallationOperationStatus.None ? Visibility.Visible : Visibility.Collapsed;
 
     internal static Visibility IsOperationInProgress(InstallationOperationStatus status) => 
-        status is not InstallationOperationStatus.Pending and not InstallationOperationStatus.InProgress ? Visibility.Collapsed : Visibility.Visible;
+        status is not InstallationOperationStatus.InProgress ? Visibility.Collapsed : Visibility.Visible;
 
     internal static Visibility IsOperationCompleted(InstallationOperationStatus status) => 
         status == InstallationOperationStatus.Completed ? Visibility.Visible : Visibility.Collapsed;

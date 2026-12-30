@@ -4,7 +4,7 @@ namespace WinGetJet.Applications.Models;
 
 public enum InstallationOperation { None, Upgrade, Uninstall }
 
-public enum InstallationOperationStatus { None, Pending, InProgress, Completed }
+public enum InstallationOperationStatus { None, InProgress, Completed }
 
 public enum InstallationResultStatus
 {
