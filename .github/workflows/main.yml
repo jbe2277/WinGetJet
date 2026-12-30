@@ -23,8 +23,7 @@ jobs:
     - name: 🏷️ Set version
       shell: pwsh
       run: |
-        dotnet tool install --global minver-cli --version 8.0.0
-        $version = minver --tag-prefix v
+        $version = dnx minver-cli --yes -- --tag-prefix v
         "MINVERVERSIONOVERRIDE=$version" >> $env:GITHUB_ENV
         # MSIX requires a numeric 4-part version without pre-release label; the revision must be 0 for the Store.
         $msixVersion = ($version -split '[-+]')[0] + '.0'
