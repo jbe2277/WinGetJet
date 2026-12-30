@@ -23,10 +23,15 @@ jobs:
     - name: 🏷️ Set version
       shell: pwsh
       run: |
-        $version = dnx minver-cli --yes -- --tag-prefix v
+        $version = dnx minver-cli --yes -- -t v
         "MINVERVERSIONOVERRIDE=$version" >> $env:GITHUB_ENV
-        # MSIX requires a numeric 4-part version without pre-release label; the revision must be 0 for the Store.
-        $msixVersion = ($version -split '[-+]')[0] + '.0'
+        # MSIX requires a numeric 4-part version; use Major.Minor.Height.0 so each build gets a unique version (revision must be 0 for the Store).
+        # MinVer appends the height as an additional pre-release identifier (e.g. 1.2.1-alpha.0.3); a tagged commit has height 0.
+        $pre = $version.Split('+')[0].Split('-', 2)
+        $v = [version]$pre[0]
+        $ids = $pre[1]?.Split('.') ?? @()
+        $height = $ids.Count -ge 3 ? $ids[-1] : 0
+        $msixVersion = "$($v.Major).$($v.Minor).$height.0"
         $manifest = "WinGetJet/WinGetJet.WinUI/Package.appxmanifest"
         (Get-Content $manifest -Raw) -replace '(<Identity\b[^>]*?\bVersion=")[^"]*', "`${1}$msixVersion" | Set-Content $manifest -NoNewline -Encoding utf8BOM
         Write-Host "Version: $version; MSIX version: $msixVersion"
