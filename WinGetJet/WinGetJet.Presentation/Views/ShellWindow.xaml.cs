@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using System.ComponentModel;
 using System.Waf.Applications;
 using System.Waf.Foundation;
@@ -38,6 +39,8 @@ public sealed partial class ShellWindow : Window, IShellView
     }
 
     public string ProductName => ApplicationInfo.ProductName;
+
+    public event EventHandler? ShowLogRequested;
 
     private void RootGridLoaded(object sender, RoutedEventArgs e)
     {
@@ -78,6 +81,11 @@ public sealed partial class ShellWindow : Window, IShellView
         SearchBox.Width = Math.Clamp(e.NewSize.Width * 0.4, 200, 400);
     }
 
+    private void ShowLog(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        args.Handled = true;
+        ShowLogRequested?.Invoke(this, EventArgs.Empty);
+    }
 
     internal static InfoBarSeverity ToUI(NotificationSeverity severity) => severity switch
     {

@@ -13,7 +13,11 @@
         <MicaBackdrop />
     </Window.SystemBackdrop>
 
-    <Grid x:Name="RootGrid" Loaded="RootGridLoaded">
+    <Grid x:Name="RootGrid" Loaded="RootGridLoaded" KeyboardAcceleratorPlacementMode="Hidden">
+        <Grid.KeyboardAccelerators>
+            <KeyboardAccelerator Modifiers="Control,Shift" Key="L" Invoked="ShowLog" />
+        </Grid.KeyboardAccelerators>
+
         <Grid.Resources>
             <!-- Fluent motion: content enters with a decelerate curve after the loading view starts fading out -->
             <Storyboard x:Name="ContentRevealStoryboard">

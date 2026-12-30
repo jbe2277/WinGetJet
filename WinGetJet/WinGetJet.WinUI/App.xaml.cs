@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml;
 using NLog;
 using NLog.Targets;
 using NLog.Targets.Wrappers;
+using System.Diagnostics;
 using System.Globalization;
 using System.Waf.Applications;
 using WinGetJet.Applications;
@@ -77,11 +78,25 @@ public partial class App : Application
 
         appController = container.Resolve<IAppController>();
         appController.Initialize();
-        container.Resolve<ShellWindow>().Closed += MainWindowClosed;
+        var mainWindow = container.Resolve<ShellWindow>();
+        mainWindow.Closed += MainWindowClosed;
+        mainWindow.ShowLogRequested += ShowLog;
     }
 
     private void MainWindowClosed(object sender, WindowEventArgs args)
     {
         Log.Default.Info("{0} closed", ApplicationInfo.ProductName);
+    }
+
+    private void ShowLog(object? sender, EventArgs e)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(LogInfo.GetLogFileName()) { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            Log.Default.Error(ex, "ShowLog");
+        }
     }
 }
