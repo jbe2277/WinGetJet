@@ -40,7 +40,7 @@
 
         <TitleBar x:Name="AppTitleBar" Title="WinGetJet" SizeChanged="AppTitleBarSizeChanged">
             <TitleBar.IconSource>
-                <ImageIconSource ImageSource="../Assets/AppIcon.ico" />
+                <ImageIconSource ImageSource="ms-appx:///Assets/AppIcon.ico" />
             </TitleBar.IconSource>
             <TitleBar.Content>
                 <AutoSuggestBox x:Name="SearchBox" PlaceholderText="Search" QueryIcon="Find" TextChanged="SearchBoxTextChanged" IsEnabled="False"
