@@ -1,11 +1,12 @@
 ﻿using System.Waf.Applications;
+using Windows.Storage;
 
 namespace WinGetJet.WinUI.Services;
 
 /// <summary>Provides information about the log environment.</summary>
 public static class LogInfo
 {
-    private static string AppDataPath { get; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), ApplicationInfo.ProductName);
+    private static string AppDataPath { get; } = GetAppDataPath();
 
     /// <summary>Base file name of the log file.</summary>
     public static string LogBaseFileName { get; } = Path.Combine(AppDataPath, "Log", "WinGetJet.log");
@@ -24,5 +25,18 @@ public static class LogInfo
             var suffix = Path.GetFileNameWithoutExtension(f)[baseName.Length..];
             return int.TryParse(suffix.TrimStart(archiveSuffix), out var n) ? n : -1;
         }) ?? LogBaseFileName;
+    }
+
+    // Packaged apps get LocalAppData writes virtualized; other processes (e.g. editor opening the log) cannot see that path.
+    private static string GetAppDataPath()
+    {
+        try
+        {
+            return ApplicationData.Current.LocalFolder.Path;
+        }
+        catch (Exception)  // Unpackaged: no package identity
+        {
+            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), ApplicationInfo.ProductName);
+        }
     }
 }
