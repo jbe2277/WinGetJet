@@ -73,7 +73,7 @@ public class UpgradeTests : UITest
         updateView.UpdateButton.Click();
         Retry.WhileFalse(() => {
             Capture.Screen().ToFile(GetScreenshotFile($"{screenshotCounter++:D3}_UpdateProgress"));
-            return detailsView.UpdateButton.IsEnabled;
+            return detailsView.UninstallButton.IsEnabled;
         }, timeout: TimeSpan.FromSeconds(10), interval: TimeSpan.FromSeconds(1), throwOnTimeout: true);
 
         Capture.Screen().ToFile(GetScreenshotFile($"{screenshotCounter++:D3}_UpdateCompleted"));
