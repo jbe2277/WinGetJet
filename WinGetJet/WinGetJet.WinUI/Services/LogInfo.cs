@@ -9,7 +9,7 @@ public static class LogInfo
     private static string AppDataPath { get; } = GetAppDataPath();
 
     /// <summary>Base file name of the log file.</summary>
-    public static string LogBaseFileName { get; } = Path.Combine(AppDataPath, "Log", "WinGetJet.log");
+    public static string LogBaseFileName { get; } = Path.Combine(AppDataPath, "Log", "WinGetJetLog.txt");
 
     /// <summary>Get the log file name of the actual log file.</summary>
     public static string GetLogFileName()
