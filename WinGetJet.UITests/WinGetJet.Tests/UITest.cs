@@ -6,7 +6,7 @@ using WinGetJet.Tests.Views;
 namespace WinGetJet.Tests;
 
 public abstract class UITest() : UITestBase(
-        Environment.GetEnvironmentVariable("UITestWindowsAppId") ?? "WinGetJet_a8txtqew917ny!App",
+        Environment.GetEnvironmentVariable("UITestWindowsAppId") ?? "50628JuergenBerchtel.WinGetJet_a8txtqew917ny!App",
         Environment.GetEnvironmentVariable("UITestOutputPath") ?? "TestResults/WinGetJet/")
 {
     public Application Launch()
