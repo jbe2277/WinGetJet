@@ -116,6 +116,8 @@ internal class AppController : IAppController, IAppModelController
                 state.InstallProgress = Math.Min(x.InstallationProgress, 0.99);
             }, uiTaskScheduler);
         }, cancellation);
+        await Task.Delay(TimeSpan.FromSeconds(1));
+        await RefreshPackages();
         state.InstallProgress = 1.0;
         state.Status = InstallationOperationStatus.Completed;
         state.Result = upgradeResult.Status.ToModel();
@@ -125,9 +127,6 @@ internal class AppController : IAppController, IAppModelController
         Log.Default.Info("Update of {0} to version {1} completed with status {2}", app.Id, targetVersion.Version, upgradeResult);
         ShellViewModel.AddNotification(ResultToNotification("Update", $"Update of {app.Name} to version {targetVersion.Version} completed.",
             $"Update of {app.Name} to version {targetVersion.Version} failed.", app));
-
-        await Task.Delay(TimeSpan.FromSeconds(1));
-        await RefreshPackages();
     }
 
     public async Task UninstallPackage(AppModel app, CancellationToken cancellation)
@@ -145,7 +144,8 @@ internal class AppController : IAppController, IAppModelController
         {
             TaskHelper.Run(() => state.InstallProgress = Math.Min(x.UninstallationProgress, 0.99), uiTaskScheduler);
         }, cancellation);
-
+        await Task.Delay(TimeSpan.FromSeconds(1));
+        await RefreshPackages();
         state.InstallProgress = 1.0;
         state.Status = InstallationOperationStatus.Completed;
         state.Result = uninstallResult.Status.ToModel();
@@ -154,9 +154,6 @@ internal class AppController : IAppController, IAppModelController
         state.IsRebootRequired = uninstallResult.IsRebootRequired;
         Log.Default.Info("Uninstall of {0} completed with status {1}", app.Id, uninstallResult);
         ShellViewModel.AddNotification(ResultToNotification("Uninstall", $"Uninstall of {app.Name} completed.", $"Uninstall of {app.Name} failed.", app));
-
-        await Task.Delay(TimeSpan.FromSeconds(1));
-        await RefreshPackages();
     }
 
     private void AppsSourceCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
