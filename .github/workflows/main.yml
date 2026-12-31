@@ -76,8 +76,9 @@ jobs:
         include:
         - arch: x64
           os: windows-2025
-        - arch: arm64
-          os: windows-11-arm
+        # TODO: Disable because of https://github.com/actions/runner-images/issues/14069
+        # - arch: arm64
+        #   os: windows-11-arm
     steps:
     - name: 📥 Check-out
       uses: actions/checkout@v6
@@ -110,17 +111,12 @@ jobs:
             {
                 var mode = new DEVMODE();
                 mode.dmSize = (ushort)Marshal.SizeOf<DEVMODE>();
-
                 if (!EnumDisplaySettingsW(null, -1, ref mode)) throw new Exception("Cannot read display settings.");
-
                 mode.dmPelsWidth = width;
                 mode.dmPelsHeight = height;
                 mode.dmFields = 0x00180000;
-
                 int result = ChangeDisplaySettingsW(ref mode, 0);
-
                 if (result != 0) throw new Exception($"Cannot change display resolution: {result}");
-
                 Console.WriteLine($"Resolution set to {width}x{height}");
             }
         }
