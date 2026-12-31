@@ -160,4 +160,4 @@ jobs:
       with:
         name: UITestAppLogs-${{ matrix.arch }}
         path: |
-          ~/AppData/Local/Packages/WinGetJet_a8txtqew917ny/LocalState/Log
+          ~/AppData/Local/Packages/50628JuergenBerchtel.WinGetJet_a8txtqew917ny/LocalState/Log
