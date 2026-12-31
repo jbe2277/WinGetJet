@@ -86,7 +86,43 @@ jobs:
     - name: ⚙️ Set display resolution
       shell: pwsh
       run: |
-        Set-DisplayResolution -Width 1920 -Height 1080 -Force
+        Add-Type -TypeDefinition @'
+        using System;
+        using System.Runtime.InteropServices;
+
+        public static class DisplayResolution
+        {
+            [StructLayout(LayoutKind.Explicit, Size = 220)]
+            private struct DEVMODE
+            {
+                [FieldOffset(68)] public ushort dmSize;
+                [FieldOffset(72)] public uint dmFields;
+                [FieldOffset(172)] public uint dmPelsWidth;
+                [FieldOffset(176)] public uint dmPelsHeight;
+            }
+
+            [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+            private static extern bool EnumDisplaySettingsW(string deviceName, int modeNum, ref DEVMODE mode);
+
+            [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+            private static extern int ChangeDisplaySettingsW(ref DEVMODE mode, uint flags);
+
+            public static void Set(uint width, uint height)
+            {
+                var mode = new DEVMODE();
+                mode.dmSize = (ushort)Marshal.SizeOf<DEVMODE>();
+                if (!EnumDisplaySettingsW(null, -1, ref mode)) throw new Exception("Cannot read display settings.");
+                mode.dmPelsWidth = width;
+                mode.dmPelsHeight = height;
+                mode.dmFields = 0x00180000;
+                int result = ChangeDisplaySettingsW(ref mode, 0);
+                if (result != 0) throw new Exception($"Cannot change display resolution: {result}");
+                Console.WriteLine($"Resolution set to {width}x{height}");
+            }
+        }
+        '@
+
+        [DisplayResolution]::Set(1920, 1080)
 
     - name: 📦 Download Windows App
       uses: actions/download-artifact@v8
@@ -107,7 +143,7 @@ jobs:
     - name: 🖥️ UI Test
       run: |
         cd ./WinGetJet.UITests
-        dotnet test --solution ./WinGetJet.UITests.slnx -p:Platform=x64 --max-parallel-test-modules 1 --output Detailed
+        dotnet test --solution ./WinGetJet.UITests.slnx -p:Platform=${{ matrix.arch }} --max-parallel-test-modules 1 --output Detailed
 
     - name: 📦 Upload UI Test results
       uses: actions/upload-artifact@v6
