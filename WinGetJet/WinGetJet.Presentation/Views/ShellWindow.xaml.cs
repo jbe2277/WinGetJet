@@ -22,7 +22,7 @@ public sealed partial class ShellWindow : Window, IShellView
         updateFilterAction = new ThrottledAction(UpdateFilter, ThrottledActionMode.InvokeOnlyIfIdleForDelayTime, TimeSpan.FromMilliseconds(300));
         InitializeComponent();
         AppWindow.SetIcon("Assets/AppIcon.ico");
-        AppWindow.Resize(new SizeInt32(1300, AppWindow.Size.Height));
+        AppWindow.Resize(new SizeInt32(1560, AppWindow.Size.Height));
 
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
