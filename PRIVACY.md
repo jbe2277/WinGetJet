@@ -2,7 +2,7 @@
 
 **Effective date:** December 31, 2026
 
-WinGetJet ("the app") is developed by Juergen Berchtel. This privacy policy explains how the app handles your information.
+This privacy policy explains how WinGetJet ("the app") handles your information.
 
 ## Summary
 
