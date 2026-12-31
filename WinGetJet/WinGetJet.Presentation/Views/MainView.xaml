@@ -147,8 +147,8 @@
                                 </Grid>
                             </Grid>
                             <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,4,0,8">
-                                <Button Content="Update to selected version" Style="{StaticResource AccentButtonStyle}" Command="{x:Bind ViewModel.UpdateCommand}" AutomationProperties.AutomationId="UpdateButton"/>
-                                <Button Content="Uninstall" MinWidth="100" Command="{x:Bind ViewModel.UninstallCommand}" AutomationProperties.AutomationId="UninstallButton"/>
+                                <Button Content="Update to selected version" Style="{StaticResource AccentButtonStyle}" Command="{x:Bind ViewModel.SelectedApp.UpdateCommand, Mode=OneWay}" AutomationProperties.AutomationId="UpdateButton"/>
+                                <Button Content="Uninstall" MinWidth="100" Command="{x:Bind ViewModel.SelectedApp.UninstallCommand, Mode=OneWay}" AutomationProperties.AutomationId="UninstallButton"/>
                             </StackPanel>
                             <StackPanel Spacing="6" Visibility="{x:Bind v:MainView.IsOperationVisible(ViewModel.SelectedApp.InstallationOperationState.Status), Mode=OneWay, FallbackValue=Collapsed}"
                                         AutomationProperties.AutomationId="OperationStatePanel">

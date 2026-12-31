@@ -15,7 +15,7 @@ public interface IAppController
     void Initialize();
 }
 
-internal class AppController : IAppController
+internal class AppController : IAppController, IAppModelController
 {
     private readonly TaskScheduler uiTaskScheduler = TaskScheduler.FromCurrentSynchronizationContext();
     private readonly SemaphoreSlim loadDetailsSemaphore = new(16);
@@ -26,8 +26,6 @@ internal class AppController : IAppController
     private readonly Func<UpdateViewModel> updateViewModelFact;
     private readonly Func<UninstallViewModel> uninstallViewModelFact;
     private readonly AsyncDelegateCommand refreshCommand;
-    private readonly AsyncDelegateCommand updateCommand;
-    private readonly AsyncDelegateCommand uninstallCommand;
 
     public AppController(IPackageService packageService, IIconService iconService, Lazy<ShellViewModel> shellViewModel, Lazy<MainViewModel> mainViewModel, Func<UpdateViewModel> updateViewModelFact, Func<UninstallViewModel> uninstallViewModelFact)
     {
@@ -37,10 +35,7 @@ internal class AppController : IAppController
         this.mainViewModel = mainViewModel;
         this.updateViewModelFact = updateViewModelFact;
         this.uninstallViewModelFact = uninstallViewModelFact;
-        refreshCommand = new AsyncDelegateCommand(RefreshPackages);
-        // TODO: update and uninstall commands should be disabled when an operation is in progress for the selected app
-        updateCommand = new AsyncDelegateCommand(UpdatePackage, CanUpdatePackage);
-        uninstallCommand = new AsyncDelegateCommand(UninstallPackage, CanUninstallPackage);
+        refreshCommand = new AsyncDelegateCommand(RefreshPackages);        
     }
 
     private ShellViewModel ShellViewModel => shellViewModel.Value;
@@ -52,22 +47,18 @@ internal class AppController : IAppController
         ShellViewModel.Initialize();
 
         MainViewModel.RefreshCommand = refreshCommand;
-        MainViewModel.UpdateCommand = updateCommand;
-        MainViewModel.UninstallCommand = uninstallCommand;
-        
-        MainViewModel.PropertyChanged += MainViewModelPropertyChanged;
+        MainViewModel.AppsSource.CollectionChanged += AppsSourceCollectionChanged;
+        MainViewModel.AppsSource.CollectionItemChanged += AppsSourceCollectionItemChanged;
+
         ShellViewModel.ContentViewModel = MainViewModel;
         ShellViewModel.IsLoading = true;
         ShellViewModel.Activate();
-
-        MainViewModel.AppsSource.CollectionChanged += AppsSourceCollectionChanged;
-        MainViewModel.AppsSource.CollectionItemChanged += AppsSourceCollectionItemChanged;
         try
         {
             var timeStamp = Stopwatch.GetTimestamp();
             var packages = await packageService.GetInstalledPackagesAsync();
             foreach (var app in packages.OrderBy(a => a.Name))
-                MainViewModel.AppsSource.Add(new AppModel(app.Id, app.Name, app.ProductCodes, app.InstalledVersion));
+                MainViewModel.AppsSource.Add(new AppModel(this, app.Id, app.Name, app.ProductCodes, app.InstalledVersion));
             MainViewModel.SelectedApp = MainViewModel.AppsView.FirstOrDefault();
             Log.Default.Info($"Retrieved {MainViewModel.AppsView.Count} installed packages in {Stopwatch.GetElapsedTime(timeStamp).TotalSeconds:F2} seconds.");
         }
@@ -86,7 +77,7 @@ internal class AppController : IAppController
     {
         packageService.InvalidateCache();
         var packages = await packageService.GetInstalledPackagesAsync();
-        var appModels = packages.OrderBy(a => a.Name).Select(x => new AppModel(x.Id, x.Name, x.ProductCodes, x.InstalledVersion)).ToArray();
+        var appModels = packages.OrderBy(a => a.Name).Select(x => new AppModel(this, x.Id, x.Name, x.ProductCodes, x.InstalledVersion)).ToArray();
         CollectionHelper.Merge(MainViewModel.AppsSource, appModels, AppModelComparer.Default, null, null, null, moveAction: MainViewModel.AppsSource.Move);
         foreach (var app in MainViewModel.AppsSource)
         {
@@ -95,13 +86,10 @@ internal class AppController : IAppController
         }
     }
 
-    private bool CanUpdatePackage() => MainViewModel?.SelectedApp is { SelectedVersion.Version: not null };
-
-    private async Task UpdatePackage()
+    public async Task UpdatePackage(AppModel app, CancellationToken cancellation)
     {
-        var app = MainViewModel.SelectedApp;
-        var targetVersion = app?.SelectedVersion;
-        if (app is null || targetVersion is null) return;
+        var targetVersion = app.SelectedVersion;
+        if (targetVersion is null) return;
 
         var updateViewModel = updateViewModelFact();
         updateViewModel.App = app;
@@ -127,7 +115,9 @@ internal class AppController : IAppController
                 state.DownloadProgress = x.DownloadProgress;
                 state.InstallProgress = Math.Min(x.InstallationProgress, 0.99);
             }, uiTaskScheduler);
-        }, CancellationToken.None);
+        }, cancellation);
+        await Task.Delay(TimeSpan.FromSeconds(1));
+        await RefreshPackages();
         state.InstallProgress = 1.0;
         state.Status = InstallationOperationStatus.Completed;
         state.Result = upgradeResult.Status.ToModel();
@@ -137,18 +127,10 @@ internal class AppController : IAppController
         Log.Default.Info("Update of {0} to version {1} completed with status {2}", app.Id, targetVersion.Version, upgradeResult);
         ShellViewModel.AddNotification(ResultToNotification("Update", $"Update of {app.Name} to version {targetVersion.Version} completed.",
             $"Update of {app.Name} to version {targetVersion.Version} failed.", app));
-
-        await Task.Delay(TimeSpan.FromSeconds(1));
-        await RefreshPackages();
     }
 
-    private bool CanUninstallPackage() => MainViewModel?.SelectedApp is { InstalledVersion: not null };
-
-    private async Task UninstallPackage()
+    public async Task UninstallPackage(AppModel app, CancellationToken cancellation)
     {
-        var app = MainViewModel.SelectedApp;
-        if (app is null) return;
-
         var uninstallViewModel = uninstallViewModelFact();
         uninstallViewModel.App = app;
         uninstallViewModel.Initialize();
@@ -161,8 +143,9 @@ internal class AppController : IAppController
         var uninstallResult = await packageService.UninstallAsync(app.Id, x =>
         {
             TaskHelper.Run(() => state.InstallProgress = Math.Min(x.UninstallationProgress, 0.99), uiTaskScheduler);
-        }, CancellationToken.None);
-
+        }, cancellation);
+        await Task.Delay(TimeSpan.FromSeconds(1));
+        await RefreshPackages();
         state.InstallProgress = 1.0;
         state.Status = InstallationOperationStatus.Completed;
         state.Result = uninstallResult.Status.ToModel();
@@ -171,17 +154,6 @@ internal class AppController : IAppController
         state.IsRebootRequired = uninstallResult.IsRebootRequired;
         Log.Default.Info("Uninstall of {0} completed with status {1}", app.Id, uninstallResult);
         ShellViewModel.AddNotification(ResultToNotification("Uninstall", $"Uninstall of {app.Name} completed.", $"Uninstall of {app.Name} failed.", app));
-
-        await Task.Delay(TimeSpan.FromSeconds(1));
-        await RefreshPackages();
-    }
-
-    private void MainViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName is nameof(MainViewModel.SelectedApp))
-        {
-            DelegateCommand.RaiseCanExecuteChanged(updateCommand, uninstallCommand);
-        }
     }
 
     private void AppsSourceCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
@@ -232,7 +204,6 @@ internal class AppController : IAppController
         if (e.PropertyName is nameof(AppModel.SelectedVersion))
         {
             var source = (AppModel)sender!;
-            if (source == MainViewModel.SelectedApp) updateCommand.RaiseCanExecuteChanged();
             if (source.SelectedVersion?.Version is not null)
             {
                 if (!source.VersionDetailsCache.TryGetValue(source.SelectedVersion.Version, out var versionDetails))
