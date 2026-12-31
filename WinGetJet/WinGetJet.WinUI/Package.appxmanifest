@@ -10,11 +10,11 @@
   xmlns:systemai="http://schemas.microsoft.com/appx/manifest/systemai/windows10"
   IgnorableNamespaces="uap uap5 uap10 rescap systemai">
 
-  <Identity Name="WinGetJet" Publisher="CN=3C8CBF61-934D-4358-AA07-F08013E88454" Version="1.0.0.0" />
+  <Identity Name="50628JuergenBerchtel.WinGetJet" Publisher="CN=3C8CBF61-934D-4358-AA07-F08013E88454" Version="1.0.0.0" />
 
   <Properties>
     <DisplayName>WinGetJet</DisplayName>
-    <PublisherDisplayName>jbe2277</PublisherDisplayName>
+    <PublisherDisplayName>Juergen Berchtel</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
     <uap10:PackageIntegrity>
       <uap10:Content Enforcement="on"/>
