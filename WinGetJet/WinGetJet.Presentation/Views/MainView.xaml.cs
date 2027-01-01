@@ -37,14 +37,8 @@ public sealed partial class MainView : Page, IMainView
     internal static string VersionAndPublisher(object? version, string? publisher) => 
         string.IsNullOrEmpty(publisher) ? $"{version}" : $"{version}   |   {publisher}";
 
-    internal static Visibility IsOperationVisible(InstallationOperationStatus status) => 
-        status != InstallationOperationStatus.None ? Visibility.Visible : Visibility.Collapsed;
-
     internal static Visibility IsOperationInProgress(InstallationOperationStatus status) => 
-        status is not InstallationOperationStatus.InProgress ? Visibility.Collapsed : Visibility.Visible;
-
-    internal static Visibility IsOperationCompleted(InstallationOperationStatus status) => 
-        status == InstallationOperationStatus.Completed ? Visibility.Visible : Visibility.Collapsed;
+        status is InstallationOperationStatus.InProgress ? Visibility.Visible : Visibility.Collapsed;
 
     internal static string DownloadInfo(ulong bytesDownloaded, ulong bytesToDownload, double progress) => 
         bytesToDownload == 0 
