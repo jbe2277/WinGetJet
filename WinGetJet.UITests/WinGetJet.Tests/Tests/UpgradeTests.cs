@@ -70,6 +70,23 @@ public class UpgradeTests : UITest
         Assert.True(updateView.CancelButton.IsEnabled);
         Capture.Screen().ToFile(GetScreenshotFile($"{screenshotCounter++:D3}_UpdateView"));
 
+        // Start the update and cancel it right away
+        updateView.UpdateButton.Click();
+        Retry.WhileFalse(() => detailsView.CancelButton.IsEnabled, ignoreException: true, throwOnTimeout: true);
+        detailsView.CancelButton.Click();
+        var notificationBar = window.NotificationBar;
+        Retry.WhileFalse(() => notificationBar.Title.Text == "Update" && notificationBar.Message.Text.Contains("was cancelled"), 
+            timeout: TimeSpan.FromSeconds(10), interval: TimeSpan.FromSeconds(1), ignoreException: true, throwOnTimeout: true);
+        Capture.Screen().ToFile(GetScreenshotFile($"{screenshotCounter++:D3}_UpdateCancelled"));
+        Assert.Equal(versions[1].Version, detailsView.InstalledVersionTextBlock.Text);
+        Retry.WhileFalse(() => detailsView.UpdateButton.IsEnabled, throwOnTimeout: true);
+
+        // Restart the update and let it complete
+        detailsView.UpdateButton.Click();
+        updateView = window.FirstModalWindow().As<UpdateView>();
+        Assert.Equal(versions[1].Version, updateView.InstalledVersionTextBlock.Text);
+        Assert.Equal(versions[0].Version, updateView.TargetVersionTextBlock.Text);
+        Assert.True(updateView.UpdateButton.IsEnabled);
         updateView.UpdateButton.Click();
         Retry.WhileFalse(() => {
             Capture.Screen().ToFile(GetScreenshotFile($"{screenshotCounter++:D3}_UpdateProgress"));
@@ -99,17 +116,25 @@ public class UpgradeTests : UITest
         Thread.Sleep(1000);
         Capture.Screen().ToFile(GetScreenshotFile($"{screenshotCounter++:D3}_UninstallCompleted"));
 
-        var notificationBar = window.NotificationBar;
         Assert.Equal("Uninstall", notificationBar.Title.Text);
-        Assert.Equal("2/2", notificationBar.NextButtonText.Text);
+        Assert.Equal("3/3", notificationBar.NextButtonText.Text);
         notificationBar.NextButton.Click();
         Retry.WhileFalse(() => notificationBar.Title.Text == "Update", throwOnTimeout: true);
-        Assert.Equal("1/2", notificationBar.NextButtonText.Text);
+        Assert.Equal("1/3", notificationBar.NextButtonText.Text);
+        Assert.Contains("was cancelled", notificationBar.Message.Text);
+        notificationBar.NextButton.Click();
+        Retry.WhileFalse(() => notificationBar.NextButtonText.Text == "2/3", throwOnTimeout: true);
+        Assert.Equal("Update", notificationBar.Title.Text);
+        Assert.Contains("completed", notificationBar.Message.Text);
         notificationBar.NextButton.Click();
         Retry.WhileFalse(() => notificationBar.Title.Text == "Uninstall", throwOnTimeout: true);
-        Assert.Equal("2/2", notificationBar.NextButtonText.Text);
+        Assert.Equal("3/3", notificationBar.NextButtonText.Text);
         notificationBar.CloseButton.Click();
         Retry.WhileFalse(() => notificationBar.Title.Text == "Update", throwOnTimeout: true);
+        Assert.Contains("was cancelled", notificationBar.Message.Text);
+        notificationBar.CloseButton.Click();
+        Retry.WhileFalse(() => notificationBar.Message.Text.Contains("completed"), throwOnTimeout: true);
+        Assert.Equal("Update", notificationBar.Title.Text);
         notificationBar.CloseButton.Click();
         Assert.True(notificationBar.IsOffscreen);
     }
