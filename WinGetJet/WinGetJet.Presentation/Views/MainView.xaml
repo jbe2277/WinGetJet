@@ -149,6 +149,9 @@
                             <StackPanel Orientation="Horizontal" Spacing="12">
                                 <Button Content="Update to selected version" Command="{x:Bind ViewModel.SelectedApp.UpdateCommand, Mode=OneWay}" AutomationProperties.AutomationId="UpdateButton"/>
                                 <Button Content="Uninstall" MinWidth="100" Command="{x:Bind ViewModel.SelectedApp.UninstallCommand, Mode=OneWay}" AutomationProperties.AutomationId="UninstallButton"/>
+                                <Button Content="Cancel" MinWidth="100" Command="{x:Bind ViewModel.SelectedApp.CancelCommand, Mode=OneWay}" 
+                                        Visibility="{x:Bind v:MainView.IsCancelVisible(ViewModel.SelectedApp.InstallationOperationState.Status, ViewModel.SelectedApp.InstallationOperationState.Operation), Mode=OneWay, FallbackValue=Collapsed}"
+                                        AutomationProperties.AutomationId="CancelButton"/>
                             </StackPanel>
                             <StackPanel Spacing="4" Visibility="{x:Bind v:MainView.IsOperationInProgress(ViewModel.SelectedApp.InstallationOperationState.Status), Mode=OneWay, FallbackValue=Collapsed}" AutomationProperties.AutomationId="OperationStatePanel">
                                 <StackPanel Spacing="4" Visibility="{x:Bind v:MainView.IsDownloadVisible(ViewModel.SelectedApp.InstallationOperationState.Operation), Mode=OneWay, FallbackValue=Collapsed}">

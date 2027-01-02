@@ -22,6 +22,7 @@ public sealed partial class ShellWindow : Window, IShellView
         updateFilterAction = new ThrottledAction(UpdateFilter, ThrottledActionMode.InvokeOnlyIfIdleForDelayTime, TimeSpan.FromMilliseconds(300));
         InitializeComponent();
         AppWindow.SetIcon("Assets/AppIcon.ico");
+        // TODO: Adapt the value for the width as this value is not independent of the DPI scaling.
         AppWindow.Resize(new SizeInt32(1560, AppWindow.Size.Height));
 
         ExtendsContentIntoTitleBar = true;
