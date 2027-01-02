@@ -8,14 +8,16 @@ namespace WinGetJet.Applications.Models;
 
 public interface IAppModelController
 {
-    Task UpdatePackage(AppModel app, CancellationToken cancellation = default);
-    Task UninstallPackage(AppModel app, CancellationToken cancellation = default);
+    Task UpdatePackage(AppModel app, CancellationToken cancellation);
+    Task UninstallPackage(AppModel app, CancellationToken cancellation);
 }
 
 public class AppModel : Model
 {
     private readonly AsyncDelegateCommand updateCommand;
     private readonly AsyncDelegateCommand uninstallCommand;
+    private readonly DelegateCommand cancelCommand;
+    private CancellationTokenSource? operationCancellation;
 
     public AppModel(IAppModelController controller, string id, string name, IReadOnlyList<string> productCodes, string? installedVersion)
     {
@@ -24,8 +26,9 @@ public class AppModel : Model
         ProductCodes = productCodes;
         InstalledVersion = installedVersion;
         InstallationOperationState = new InstallationOperationState();
-        updateCommand = new AsyncDelegateCommand(() => controller.UpdatePackage(this), CanUpdatePackage);
-        uninstallCommand = new AsyncDelegateCommand(() => controller.UninstallPackage(this), CanUninstallPackage);
+        updateCommand = new AsyncDelegateCommand(() => RunOperation(controller.UpdatePackage), CanUpdatePackage);
+        uninstallCommand = new AsyncDelegateCommand(() => RunOperation(controller.UninstallPackage), CanUninstallPackage);
+        cancelCommand = new DelegateCommand(CancelOperation, CanCancelOperation);
         InstallationOperationState.PropertyChanged += InstallationOperationStatePropertyChanged;
     }
     
@@ -57,6 +60,33 @@ public class AppModel : Model
 
     public ICommand UninstallCommand => uninstallCommand;
 
+    public ICommand CancelCommand => cancelCommand;
+
+    private async Task RunOperation(Func<AppModel, CancellationToken, Task> operation)
+    {
+        using var cancellation = new CancellationTokenSource();
+        operationCancellation = cancellation;
+        cancelCommand.RaiseCanExecuteChanged();
+        try
+        {
+            await operation(this, cancellation.Token);
+        }
+        finally
+        {
+            operationCancellation = null;
+            cancelCommand.RaiseCanExecuteChanged();
+        }
+    }
+
+    private bool CanCancelOperation() => operationCancellation is { IsCancellationRequested: false }
+        && InstallationOperationState.Status is InstallationOperationStatus.InProgress;
+
+    private void CancelOperation()
+    {
+        operationCancellation?.Cancel();
+        cancelCommand.RaiseCanExecuteChanged();
+    }
+
     private bool CanUpdatePackage() => SelectedVersion?.Version is not null 
         && SelectedVersion?.Version != InstalledVersion
         && InstallationOperationState.Status is InstallationOperationStatus.None or InstallationOperationStatus.Completed;
@@ -77,7 +107,7 @@ public class AppModel : Model
     {
         if (e.PropertyName is nameof(InstallationOperationState.Status))
         {
-            DelegateCommand.RaiseCanExecuteChanged(updateCommand, uninstallCommand);
+            DelegateCommand.RaiseCanExecuteChanged(updateCommand, uninstallCommand, cancelCommand);
         }
     }
 }

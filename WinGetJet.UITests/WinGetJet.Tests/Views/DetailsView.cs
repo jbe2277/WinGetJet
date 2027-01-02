@@ -19,6 +19,7 @@ public class DetailsView(FrameworkAutomationElementBase element) : AutomationEle
 
     public Button UpdateButton => this.Find("UpdateButton").AsButton();
     public Button UninstallButton => this.Find("UninstallButton").AsButton();
+    public Button CancelButton => this.Find("CancelButton").AsButton();
 
     public Button PublisherHyperlinkButton => this.Find("PublisherHyperlinkButton").AsButton();
     public Label PublisherTextBlock => this.Find("PublisherTextBlock").AsLabel();

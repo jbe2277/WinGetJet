@@ -18,7 +18,8 @@ public enum InstallationResultStatus
     ManifestError,
     NoApplicableInstallers,
     NoApplicableUpgrade,
-    PackageAgreementsNotAccepted
+    PackageAgreementsNotAccepted,
+    Cancelled
 }
 
 public class InstallationOperationState : Model
