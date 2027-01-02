@@ -119,13 +119,13 @@ internal class AppController : IAppController, IAppModelController
                     state.InstallProgress = Math.Min(x.InstallationProgress, 0.99);
                 }, uiTaskScheduler);
             }, cancellation);
+            await Task.Delay(TimeSpan.FromSeconds(1));
+            await RefreshPackages();
         }
         catch (OperationCanceledException)
         {
             Log.Default.Info("Update of {0} to version {1} was cancelled", app.Id, targetVersion.Version);
-        }
-        await Task.Delay(TimeSpan.FromSeconds(1));
-        await RefreshPackages();
+        }        
         state.InstallProgress = 1.0;
         state.Status = InstallationOperationStatus.Completed;
         state.Result = upgradeResult?.Status.ToModel() ?? InstallationResultStatus.Cancelled;
@@ -133,8 +133,10 @@ internal class AppController : IAppController, IAppModelController
         state.ResultErrorCode = upgradeResult?.ErrorCode ?? 0;
         state.IsRebootRequired = upgradeResult?.IsRebootRequired ?? false;
         Log.Default.Info("Update of {0} to version {1} completed with status {2}", app.Id, targetVersion.Version, upgradeResult);
-        ShellViewModel.AddNotification(ResultToNotification("Update", $"Update of {app.Name} to version {targetVersion.Version} completed.",
-            $"Update of {app.Name} to version {targetVersion.Version} failed.", app));
+        ShellViewModel.AddNotification(ResultToNotification(app, "Update", 
+            $"Update of {app.Name} to version {targetVersion.Version} completed.",
+            $"Update of {app.Name} to version {targetVersion.Version} failed.", 
+            $"Update of {app.Name} to version {targetVersion.Version} was cancelled."));
     }
 
     public async Task UninstallPackage(AppModel app, CancellationToken cancellation)
@@ -155,13 +157,13 @@ internal class AppController : IAppController, IAppModelController
             {
                 TaskHelper.Run(() => state.InstallProgress = Math.Min(x.UninstallationProgress, 0.99), uiTaskScheduler);
             }, cancellation);
+            await Task.Delay(TimeSpan.FromSeconds(1));
+            await RefreshPackages();
         }
         catch (OperationCanceledException)
         {
             Log.Default.Info("Uninstall of {0} was cancelled", app.Id);
-        }
-        await Task.Delay(TimeSpan.FromSeconds(1));
-        await RefreshPackages();
+        }        
         state.InstallProgress = 1.0;
         state.Status = InstallationOperationStatus.Completed;
         state.Result = uninstallResult?.Status.ToModel() ?? InstallationResultStatus.Cancelled;
@@ -169,7 +171,10 @@ internal class AppController : IAppController, IAppModelController
         state.ResultErrorCode = uninstallResult?.ErrorCode ?? 0;
         state.IsRebootRequired = uninstallResult?.IsRebootRequired ?? false;
         Log.Default.Info("Uninstall of {0} completed with status {1}", app.Id, uninstallResult);
-        ShellViewModel.AddNotification(ResultToNotification("Uninstall", $"Uninstall of {app.Name} completed.", $"Uninstall of {app.Name} failed.", app));
+        ShellViewModel.AddNotification(ResultToNotification(app, "Uninstall", 
+            $"Uninstall of {app.Name} completed.", 
+            $"Uninstall of {app.Name} failed.", 
+            $"Uninstall of {app.Name} was cancelled."));
     }
 
     private void AppsSourceCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
@@ -233,15 +238,18 @@ internal class AppController : IAppController, IAppModelController
         }
     }
 
-    private static Notification ResultToNotification(string title, string successMessage, string failedMessage, AppModel app)
+    private static Notification ResultToNotification(AppModel app, string title, string successMessage, string failedMessage, string cancelledMessage)
     {
         var state = app.InstallationOperationState;
-        if (state.Result == InstallationResultStatus.Cancelled) return new(title, $"{title} of {app.Name} was cancelled.", NotificationSeverity.Warning);
-        var text = state.Result == InstallationResultStatus.Success ? successMessage : failedMessage;
-        if (state.Result != InstallationResultStatus.Success) text += $" (Error code: 0x{state.ResultErrorCode:X8})";
+        var (text, severity) = state.Result switch
+        {
+            InstallationResultStatus.Success => (successMessage, NotificationSeverity.Success),
+            InstallationResultStatus.Cancelled => (cancelledMessage, NotificationSeverity.Warning),
+            _ => (failedMessage, NotificationSeverity.Error)
+        };
+        if (state.ResultErrorCode != 0 && state.Result != InstallationResultStatus.Success) text += $" (Error code: 0x{state.ResultErrorCode:X8})";
         if (state.ResultException is not null) text += Environment.NewLine + state.ResultException.Message;
         if (state.IsRebootRequired) text += Environment.NewLine + "A reboot is required to complete the installation.";
-        var severity = state.Result == InstallationResultStatus.Success ? NotificationSeverity.Success : NotificationSeverity.Error;
         return new(title, text, severity);
     }
 }
