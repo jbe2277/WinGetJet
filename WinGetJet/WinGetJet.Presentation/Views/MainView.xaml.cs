@@ -40,6 +40,9 @@ public sealed partial class MainView : Page, IMainView
     internal static Visibility IsOperationInProgress(InstallationOperationStatus status) => 
         status is InstallationOperationStatus.InProgress ? Visibility.Visible : Visibility.Collapsed;
 
+    internal static Visibility IsCancelVisible(InstallationOperationStatus status, InstallationOperation operation) =>
+        status is InstallationOperationStatus.InProgress && operation is InstallationOperation.Upgrade ? Visibility.Visible : Visibility.Collapsed;
+
     internal static string DownloadInfo(ulong bytesDownloaded, ulong bytesToDownload, double progress) => 
         bytesToDownload == 0 
         ? $"Download: {progress:P0}"
